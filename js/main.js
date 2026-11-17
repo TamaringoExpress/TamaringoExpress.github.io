@@ -196,8 +196,8 @@
     $('.exp__list').replaceChildren(...experience());
 
     // habilidades
-    const { list, strengths } = skillsSection();
-    $('.skills__list').replaceChildren(...list.children);
+    const { list: skillsList, strengths } = skillsSection();
+    $('.skills__list').replaceChildren(...skillsList.children);
     $('.skills__strengths-list').replaceChildren(...strengths.children);
 
     // CV: en la portada y como primer canal del pie; sin archivo no se muestra

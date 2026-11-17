@@ -230,8 +230,7 @@ window.AI_BLOCK = {
     why: [
       ['Creatividad', 'Ideas innovadoras de gameplay y mecánicas únicas que destacan.'],
       ['Aprendizaje rápido', 'Me adapto fácilmente a nuevas tecnologías y demandas del proyecto.'],
-      'Trabajo en equipo',
-      'Colaboración fluida y liderazgo cuando el equipo necesita dirección.',
+      ['Trabajo en equipo', 'Colaboración fluida y liderazgo cuando el equipo necesita dirección.'],
     ],
     stackTitle: 'Tecnologías principales',
     flowsTitle: 'Flujo de desarrollo',
@@ -242,8 +241,7 @@ window.AI_BLOCK = {
     why: [
       ['Creativity', 'Innovative gameplay ideas and unique mechanics that stand out.'],
       ['Fast learning', 'I adapt easily to new technologies and project demands.'],
-      'Teamwork',
-      'Smooth collaboration and leadership when the team needs direction.',
+      ['Teamwork', 'Smooth collaboration and leadership when the team needs direction.'],
     ],
     stackTitle: 'Main technologies',
     flowsTitle: 'Development flow',
