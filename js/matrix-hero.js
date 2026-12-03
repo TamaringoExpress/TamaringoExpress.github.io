@@ -67,9 +67,15 @@
 
   function resize() {
     if (!canvas) return;
-    const rect = canvas.parentElement.getBoundingClientRect();
-    width = canvas.width = rect.width;
-    height = canvas.height = rect.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const parent = canvas.parentElement;
+    const cw = parent.clientWidth;
+    const ch = parent.clientHeight;
+    width = canvas.width = Math.round(cw * dpr);
+    height = canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
     initColumns();
   }
 
