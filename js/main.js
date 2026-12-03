@@ -164,57 +164,61 @@
   }
 
   function render() {
-    document.documentElement.lang = lang;
-    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    document.querySelectorAll('[data-lang]').forEach(el => el.classList.toggle('on', el.dataset.lang === lang));
+    try {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-lang]').forEach(el => el.classList.toggle('on', el.dataset.lang === lang));
 
-    // hilos (leyenda que también sirve de índice)
-    const list = $('.threads__list');
-    list.replaceChildren(...PILLARS.map(p => {
-      const label = p.custom
-        ? `${AI_BLOCK.flows.length} ${t('threads.flows')}`
-        : `${PROJECTS.filter(x => x.pillar === p.id).length} ${t('threads.projects')}`;
-      return h('li', { style: `--c:${p.color}` },
-        h('a', { href: '#' + p.id },
-          h('span', { class: 'thread', 'aria-hidden': 'true' }),
-          h('span', { class: 'threads__name', text: p[lang].name }),
-          h('span', { class: 'threads__n', text: label })));
-    }));
+      // hilos (leyenda que también sirve de índice)
+      const threadsList = $('.threads__list');
+      threadsList.replaceChildren(...PILLARS.map(p => {
+        const label = p.custom
+          ? `${AI_BLOCK.flows.length} ${t('threads.flows')}`
+          : `${PROJECTS.filter(x => x.pillar === p.id).length} ${t('threads.projects')}`;
+        return h('li', { style: `--c:${p.color}` },
+          h('a', { href: '#' + p.id },
+            h('span', { class: 'thread', 'aria-hidden': 'true' }),
+            h('span', { class: 'threads__name', text: p[lang].name }),
+            h('span', { class: 'threads__n', text: label })));
+      }));
 
-    // secciones
-    $('.pillars').replaceChildren(...PILLARS.map(p => p.custom ? aiBlock(p) :
-      h('section', { class: 'pillar wrap', id: p.id, style: `--c:${p.color}`, 'aria-labelledby': `h-${p.id}` },
-        h('header', { class: 'pillar__head' },
-          h('h2', { class: 'section__title', id: `h-${p.id}`, text: p[lang].name }),
-          h('p', { class: 'pillar__blurb', text: p[lang].blurb })),
-        h('span', { class: 'thread thread--wide', 'aria-hidden': 'true' }),
-        h('div', { class: 'grid' }, PROJECTS.filter(x => x.pillar === p.id && !x.lab)
-          .sort((a, b) => hasCover(b) - hasCover(a))   // los que aún no tienen portada, siempre al final
-          .map(card)),
-        lab(PROJECTS.filter(x => x.pillar === p.id && x.lab)))));
+      // secciones por pilar
+      $('.pillars').replaceChildren(...PILLARS.map(p => p.custom ? aiBlock(p) :
+        h('section', { class: 'pillar wrap', id: p.id, style: `--c:${p.color}`, 'aria-labelledby': `h-${p.id}` },
+          h('header', { class: 'pillar__head' },
+            h('h2', { class: 'section__title', id: `h-${p.id}`, text: p[lang].name }),
+            h('p', { class: 'pillar__blurb', text: p[lang].blurb })),
+          h('span', { class: 'thread thread--wide', 'aria-hidden': 'true' }),
+          h('div', { class: 'grid' }, PROJECTS.filter(x => x.pillar === p.id && !x.lab)
+            .sort((a, b) => hasCover(b) - hasCover(a))
+            .map(card)),
+          lab(PROJECTS.filter(x => x.pillar === p.id && x.lab)))));
 
-    $('.exp__list').replaceChildren(...experience());
+      $('.exp__list').replaceChildren(...experience());
 
-    // habilidades
-    const { list: skillsList, strengths } = skillsSection();
-    $('.skills__list').replaceChildren(...skillsList.children);
-    $('.skills__strengths-list').replaceChildren(...strengths.children);
+      // habilidades
+      const { list: skillsList, strengths } = skillsSection();
+      $('.skills__list').replaceChildren(...skillsList.children);
+      $('.skills__strengths-list').replaceChildren(...strengths.children);
 
-    // CV: en la portada y como primer canal del pie; sin archivo no se muestra
-    document.querySelectorAll('[data-cv]').forEach(a => { a.hidden = !CV; if (CV) a.href = CV; });
+      // CV
+      document.querySelectorAll('[data-cv]').forEach(a => { a.hidden = !CV; if (CV) a.href = CV; });
 
-    // contacto
-    $('.foot__links').replaceChildren(
-      ...(CV ? [h('li', {}, h('a', { href: CV, download: '', class: 'is-cv', text: t('hero.cv') + ' ↓' }))] : []),
-      ...CONTACT.filter(c => c.href).map(c => c.href.startsWith('mailto:')
-        ? h('li', {}, h('a', { href: c.href, text: c.href.slice(7) }))
-        : h('li', {}, h('a', { href: c.href, target: '_blank', rel: 'noopener me', text: c.label + ' ↗' }))));
+      // contacto
+      $('.foot__links').replaceChildren(
+        ...(CV ? [h('li', {}, h('a', { href: CV, download: '', class: 'is-cv', text: t('hero.cv') + ' ↓' }))] : []),
+        ...CONTACT.filter(c => c.href).map(c => c.href.startsWith('mailto:')
+          ? h('li', {}, h('a', { href: c.href, text: c.href.slice(7) }))
+          : h('li', {}, h('a', { href: c.href, target: '_blank', rel: 'noopener me', text: c.label + ' ↗' }))));
 
-    setTimeout(drawCovers, 0);   // tras el layout, para que los canvas ya tengan tamaño
-    watchVideos();
+      setTimeout(drawCovers, 0);
+      watchVideos();
+    } catch (err) {
+      console.error('Render error:', err);
+    }
   }
 
-  // ── vídeos: los bucles solo cargan y corren a la vista; con movimiento reducido se queda el póster ──
+  // ── vídeos: los bucles solo cargan y corren a la vista ──
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const e of entries) {
@@ -231,7 +235,7 @@
     document.querySelectorAll('video[data-src]').forEach(v => { v.muted = true; io.observe(v); });
   }
 
-  // ── ficha del trabajo: visor grande con capturas y vídeos (con sonido y barra), miniaturas y textos ──
+  // ── ficha del trabajo: visor grande con capturas y vídeos ──
   const detail = $('.detail');
   const stage = $('.detail__stage');
   let cur = null;
