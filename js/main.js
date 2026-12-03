@@ -406,6 +406,34 @@
   showStreamId();
   Telar.mark($('.nav__mark'), streamId);
 
+  // ── Hero terminal: reloj en vivo y decodificación del nombre ──
+  const heroClock = document.getElementById('hero-clock');
+  const tickClock = () => {
+    if (heroClock) heroClock.textContent = new Date().toTimeString().slice(0, 8);
+  };
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  function decodeHeroName() {
+    if (reducedMotion) return;
+    const glyphs = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&/*+-<>';
+    document.querySelectorAll('.hero__name-line').forEach((el, idx) => {
+      const target = el.dataset.text || el.textContent;
+      const frames = 24;
+      let f = 0;
+      setTimeout(() => {
+        const id = setInterval(() => {
+          f++;
+          const solved = Math.floor((f / frames) * target.length);
+          el.textContent = target.replace(/./g, (ch, i) =>
+            i < solved || ch === ' ' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]);
+          if (f >= frames) { clearInterval(id); el.textContent = target; }
+        }, 34);
+      }, idx * 220);
+    });
+  }
+  decodeHeroName();
+
   // ── Typewriter ──
   let typewriterIdx = 0, typewriterChar = 0, typewriterDir = 1, typewriterTimer = 0;
   const typewriterEl = document.createElement('span');
