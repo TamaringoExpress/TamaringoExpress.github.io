@@ -327,21 +327,22 @@
   $('.lang').addEventListener('click', () => {
     lang = lang === 'es' ? 'en' : 'es';
     try { localStorage.setItem('lang', lang); } catch (e) {}
+    MatrixHero.setLang(lang);
     render();
   });
 
-  // ── telar del hero: la semilla es la fecha de hoy (AAAAMMDD) ──
-  const d = new Date();
-  let seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  const loom = Telar.Loom($('.loom'));
-  const showSeed = () => { $('.seed__n').textContent = seed; };
+  // ── matriz de datos del hero ──
+  let streamId = Math.floor(Math.random() * 1e8);
+  const showStreamId = () => { $('.seed__n').textContent = streamId; };
+  const matrixCanvas = $('.matrix-hero');
+  MatrixHero.init(matrixCanvas, lang);
   $('.seed__btn').addEventListener('click', () => {
-    seed = (Math.random() * 1e8) | 0;
-    showSeed(); loom.weave(seed);
+    streamId = Math.floor(Math.random() * 1e8);
+    showStreamId();
+    MatrixHero.reboot();
   });
 
   render();
-  showSeed();
-  loom.weave(seed);
-  Telar.mark($('.nav__mark'), seed);
+  showStreamId();
+  Telar.mark($('.nav__mark'), streamId);
 })();
