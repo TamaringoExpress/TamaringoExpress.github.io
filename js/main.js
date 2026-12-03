@@ -456,54 +456,91 @@
     });
   });
 
-  // ── Riel izquierdo: telemetría de scroll ───────────────────────────
-  const railLeft = document.querySelector('.hud-rail--left');
-  const railIndicator = document.querySelector('.hud-rail--left .hud-rail__indicator');
-  const railSections = document.querySelectorAll('.hud-rail--left .hud-rail__section');
-  const sectionMap = [
-    { id: 'juegos', label: 'JUEGOS' },
-    { id: 'web', label: 'WEB' },
-    { id: 'software', label: 'SOFTWARE' },
-    { id: 'experiencia', label: 'EXPERIENCIA' },
-    { id: 'metodo', label: 'METODO' },
-  ];
+  // ── Riel izquierdo: puntero de scroll en regla SVG ───────────────────
+  const railPointer = document.getElementById('rail-pointer');
+  const railLeftCounter = document.getElementById('rail-left-counter');
 
-  function updateRail() {
-    if (!railLeft || !railIndicator) return;
+  function updateRailPointer() {
+    if (!railPointer || !railLeftCounter) return;
 
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
 
-    // Mover indicador verticalmente (ruta del line: 60px a bottom-60px)
-    const lineTop = 60;
-    const lineBottom = window.innerHeight - 60;
-    const indicatorY = lineTop + (lineBottom - lineTop) * progress;
-    railIndicator.style.top = `${Math.max(lineTop, Math.min(lineBottom, indicatorY))}px`;
+    // La regla va de y=180 (0%) a y=700 (100%) dentro del viewBox
+    const rulerTop = 180;
+    const rulerBottom = 700;
+    const pointerY = rulerTop + (rulerBottom - rulerTop) * progress;
+    railPointer.setAttribute('cy', String(Math.max(rulerTop, Math.min(rulerBottom, pointerY))));
 
-    // Determinar sección activa por proximidad al centro del viewport
-    const viewportCenter = scrollTop + window.innerHeight / 2;
-    let closest = null;
-    let closestDist = Infinity;
-
-    sectionMap.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const sectionCenter = scrollTop + rect.top + rect.height / 2;
-      const dist = Math.abs(viewportCenter - sectionCenter);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closest = s;
-      }
-    });
-
-    railSections.forEach(sec => {
-      const match = closest && sec.dataset.section === closest.id;
-      sec.classList.toggle('active', match);
-    });
+    // Contador dinámico LOC // XX%
+    const locPercent = Math.round(progress * 100);
+    railLeftCounter.textContent = `LOC // ${locPercent.toString().padStart(3, '0')}%`;
   }
 
-  window.addEventListener('scroll', updateRail, { passive: true });
-  updateRail();
+  window.addEventListener('scroll', updateRailPointer, { passive: true });
+  updateRailPointer();
+
+  // ── Riel derecho: easter egg del Pug en el radar ─────────────────────
+  const pugFace = document.getElementById('pug-face');
+  const staticOverlay = document.getElementById('static-overlay');
+  const radarGroup = document.getElementById('radar-group');
+  const statusText = document.querySelector('.hud-rail--right .hud-rail__status-text');
+  const scanlineBar = document.querySelector('.scanline-bar');
+
+  let pugTimeoutId = null;
+  let pugVisible = false;
+
+  function schedulePug() {
+    if (pugTimeoutId) clearTimeout(pugTimeoutId);
+    const delay = 8000 + Math.random() * 7000; // 8 a 15 segundos
+    pugTimeoutId = setTimeout(() => {
+      showPug();
+    }, delay);
+  }
+
+  function showPug() {
+    if (!pugFace || !staticOverlay || !radarGroup || !statusText) return;
+    pugVisible = true;
+
+    // Aparecer cara del pug
+    pugFace.style.opacity = '1';
+    pugFace.style.transform = 'scale(1)';
+
+    // Estática e interferencia
+    staticOverlay.style.opacity = '0.35';
+    radarGroup.classList.add('static-interference');
+    document.querySelector('.hud-rail--right').classList.add('static-interference');
+
+    // Cambiar estado
+    if (statusText) {
+      statusText.textContent = 'STATUS // ANOMALOUS_UNIT';
+      statusText.classList.add('hud-rail__status-text');
+    }
+
+    // Línea de escaneo
+    if (scanlineBar) {
+      scanlineBar.classList.add('active');
+      setTimeout(() => scanlineBar.classList.remove('active'), 500);
+    }
+
+    // Desaparecer tras 3 segundos
+    setTimeout(() => {
+      pugFace.style.opacity = '0';
+      pugFace.style.transform = 'scale(0.8)';
+      staticOverlay.style.opacity = '0';
+      radarGroup.classList.remove('static-interference');
+      document.querySelector('.hud-rail--right').classList.remove('static-interference');
+      if (statusText) {
+        statusText.textContent = 'STATUS // SECURE';
+      }
+      pugVisible = false;
+
+      // Programar siguiente aparición
+      schedulePug();
+    }, 3000);
+  }
+
+  // Iniciar el ciclo del pug
+  schedulePug();
 })();

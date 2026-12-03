@@ -607,23 +607,94 @@ a { color: inherit; }
   border-color: #00FF41; box-shadow: 0 0 16px rgba(0, 255, 65, 0.4);
 }
 
-/* ── 7. Rieles HUD / Telemetría ─────────────────────────────────────── */
+/* ── 7. Rieles HUD / Telemetría (SVG detallado) ─────────────────────── */
 .hud-rail {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: 60px;
+  width: 220px;
   pointer-events: none;
   z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  opacity: 0.55;
+  display: none;
+  opacity: 0.6;
 }
-.hud-rail--left { left: 0; }
-.hud-rail--right { right: 0; }
+.hud-rail--left { left: 24px; }
+.hud-rail--right { right: 24px; }
 
-@media (max-width: 1100px) {
+@media (min-width: 1201px) {
+  .hud-rail { display: block; }
+}
+
+.hud-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ── Riel Izquierdo ── */
+.hud-rail--left .hud-svg { background: rgba(5, 8, 15, 0.4); }
+
+#rail-pointer {
+  transition: cy 0.15s linear;
+}
+
+/* ── Riel Derecho ── */
+.hud-rail--right .hud-svg { background: rgba(5, 8, 15, 0.35); }
+
+/* Estática/interferencia cuando aparece el pug */
+.hud-rail--right.static-interference .hud-svg {
+  animation: static-shake 0.15s infinite;
+}
+@keyframes static-shake {
+  0% { transform: translateX(-2px) translateY(-1px); }
+  25% { transform: translateX(2px) translateY(1px); }
+  50% { transform: translateX(-1px) translateY(2px); }
+  75% { transform: translateX(1px) translateY(-2px); }
+  100% { transform: translateX(-2px) translateY(-1px); }
+}
+
+/* Línea de barrido de escaneo al aparecer el pug */
+.scanline-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, transparent, #00FF41, transparent);
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.scanline-bar.active {
+  animation: scanline-bar 0.5s linear forwards;
+}
+@keyframes scanline-bar {
+  0% { transform: translateY(-100%); opacity: 1; }
+  100% { transform: translateY(110%); opacity: 0; }
+}
+
+@keyframes spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-ccw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+/* Textos de estado */
+.hud-rail__status-text {
+  font-family: 'Martian Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+.hud-rail--right.static-interference .hud-rail__status-text {
+  color: #FF3333 !important;
+  text-shadow: 0 0 10px rgba(255, 51, 51, 0.6);
+}
+
+/* Ocultar en móvil/tablet */
+@media (max-width: 1200px) {
   .hud-rail { display: none !important; }
 }
 
