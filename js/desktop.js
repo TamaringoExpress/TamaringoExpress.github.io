@@ -31,6 +31,9 @@ window.Desktop = (function () {
   let previewTimer = 0;
 
   const t = k => (UI[lang] && UI[lang][k]) || UI.es[k] || k;
+  const sfx = (name, ...args) => {
+    if (window.SFX && typeof SFX[name] === 'function') SFX[name](...args);
+  };
   const splitRole = () => {
     const raw = (UI[lang] && UI[lang]['hero.role']) || '';
     const parts = raw.split('·');
@@ -158,6 +161,7 @@ window.Desktop = (function () {
     el.setAttribute('aria-hidden', 'false');
     el.classList.add('is-on');
     positionPreview(icon);
+    sfx('hover');
   }
 
   function hidePreview() {
@@ -241,6 +245,7 @@ window.Desktop = (function () {
       const v = win.querySelector('video');
       if (v) v.play().catch(() => {});
       focusWin(win);
+      sfx('restore');
       return;
     }
 
@@ -328,6 +333,7 @@ window.Desktop = (function () {
       const v = win.querySelector('video');
       if (v) v.play().catch(() => {});
       focusWin(win);
+      sfx('restore');
     });
     win._chip = chip;
     if (winsBar) winsBar.append(chip);
@@ -337,6 +343,7 @@ window.Desktop = (function () {
       chip.classList.add('is-min');
       const v = win.querySelector('video');
       if (v) v.pause();
+      sfx('minimize');
     });
 
     bar.querySelector('.win__close').addEventListener('click', () => {
@@ -345,12 +352,14 @@ window.Desktop = (function () {
       if (win._chip) win._chip.remove();
       win.remove();
       open.delete(id);
+      sfx('close');
     });
 
     makeDraggable(win, bar);
     focusWin(win);
     open.set(id, win);
     show(0);
+    sfx('open');
   }
 
   function refreshWindows() {
@@ -365,6 +374,23 @@ window.Desktop = (function () {
       if (!win) return;
       win.classList.add('is-min');
       if (win._chip) win._chip.classList.add('is-min');
+    });
+  }
+
+  function clampWindows() {
+    const layer = $('#desktop-windows');
+    if (!layer) return;
+    open.forEach(win => {
+      if (win.classList.contains('is-min')) return;
+      const w = win.offsetWidth;
+      const h = win.offsetHeight;
+      if (!w || !h) return;
+      let x = parseFloat(win.style.left) || 0;
+      let y = parseFloat(win.style.top) || 0;
+      x = Math.max(8, Math.min(x, Math.max(8, layer.clientWidth - w - 8)));
+      y = Math.max(8, Math.min(y, Math.max(8, layer.clientHeight - h - 8)));
+      win.style.left = x + 'px';
+      win.style.top = y + 'px';
     });
   }
 
@@ -470,7 +496,7 @@ window.Desktop = (function () {
       icons.addEventListener('focusout', hidePreview);
     }
     addEventListener('scroll', hidePreview, { passive: true });
-    addEventListener('resize', hidePreview);
+    addEventListener('resize', () => { hidePreview(); clampWindows(); });
 
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !open.size) return;
@@ -494,6 +520,7 @@ window.Desktop = (function () {
   }
 
   function closeAll() {
+    if (open.size) sfx('close');
     open.forEach(win => win.remove());
     open.clear();
     document.querySelectorAll('.taskbar__win').forEach(c => c.remove());

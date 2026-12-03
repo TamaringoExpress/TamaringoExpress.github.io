@@ -31,6 +31,7 @@
       <a href="#escritorio" data-i18n="nav.desktop">Escritorio</a>
       <a href="#contacto" data-i18n="nav.contact">Contacto</a>
     </nav>
+    <button class="snd" type="button" aria-label="Activar o desactivar sonido">SND//ON</button>
     <button class="lang" type="button" aria-label="Cambiar idioma / Change language">
       <span data-lang="es">ES</span><span aria-hidden="true">/</span><span data-lang="en">EN</span>
     </button>
@@ -357,6 +358,12 @@
   <div class="scanline-bar" aria-hidden="true"></div>
 </aside>
 
+<div class="preglitch" aria-hidden="true">
+  <span class="preglitch__rgb"></span>
+  <span class="preglitch__bars"></span>
+  <span class="preglitch__scan"></span>
+</div>
+
 <div class="sysfx" aria-hidden="true">
   <div class="sysfx__glitch">
     <div class="sysfx__grid" id="sysfx-grid" aria-hidden="true"></div>
@@ -366,8 +373,14 @@
   </div>
   <div class="sysfx__boot">
     <p class="sysfx__bios">TAMARINGO BIOS v4.1 // RECOVERY_MODE</p>
-    <pre class="sysfx__log" id="sysfx-log"></pre>
-    <div class="sysfx__bar"><i></i></div>
+    <div class="sysfx__bootgrid">
+      <pre class="sysfx__log" id="sysfx-log"></pre>
+      <pre class="sysfx__tree" id="sysfx-tree"></pre>
+    </div>
+    <div class="sysfx__bootfoot">
+      <div class="sysfx__bar"><i></i></div>
+      <p class="sysfx__bootstat" id="sysfx-bootstat">MEMORY OK // DISK 0 MASTER // 640K BASE</p>
+    </div>
   </div>
 </div>
 
@@ -376,6 +389,7 @@
 <script src="js/data.js"></script>
 <script src="js/loom.js"></script>
 <script src="js/matrix-hero.js"></script>
+<script src="js/sfx.js"></script>
 <script src="js/desktop.js"></script>
 <script src="js/main.js"></script>
 </body>

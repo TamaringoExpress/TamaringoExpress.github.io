@@ -21,6 +21,9 @@
 
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1240px;
+  --rail-w: clamp(112px, 9vw, 150px);
+  --rail-gap: clamp(6px, 0.8vw, 18px);
+  --content-max: 1120px;
   color-scheme: dark;
 }
 
@@ -837,10 +840,17 @@ a { color: inherit; }
 .hud-rail--right { right: clamp(20px, 4vw, 80px); }
 
 @media (min-width: 1360px) {
-  .hud-rail { display: block; width: 140px; }
-  .hud-rail--left { left: 8px; }
-  .hud-rail--right { right: 8px; }
-  .wrap { max-width: 1120px; }
+  :root {
+    --content-max: min(1400px, calc(100vw - var(--rail-w) - var(--rail-w) - var(--rail-gap) - var(--rail-gap) - 80px));
+  }
+  .hud-rail { display: block; width: var(--rail-w); }
+  .hud-rail--left {
+    left: max(var(--rail-gap), calc((100vw - var(--content-max)) / 2 - var(--rail-w) - 12px));
+  }
+  .hud-rail--right {
+    right: max(var(--rail-gap), calc((100vw - var(--content-max)) / 2 - var(--rail-w) - 12px));
+  }
+  .wrap, .desktop__inner { max-width: var(--content-max); }
 }
 
 @media (max-width: 1359px) {
@@ -1287,7 +1297,7 @@ html.is-locked { overflow: hidden; }
 }
 .desktop__inner {
   position: relative; z-index: 2;
-  width: 100%; max-width: 1120px; margin: 0 auto;
+  width: 100%; max-width: var(--content-max); margin: 0 auto;
   padding: 26px var(--gutter) 0;
   display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 42px;
   align-items: start;
@@ -1696,7 +1706,7 @@ html.is-locked { overflow: hidden; }
 .sysfx.is-boot .sysfx__boot { display: block; }
 .sysfx__bios { margin: 0 0 18px; color: #9BFFB0; letter-spacing: .14em; font-size: 11px; }
 .sysfx__log { margin: 0 0 22px; font: inherit; white-space: pre-wrap; min-height: 7em; }
-.sysfx__log span { display: block; opacity: 0; animation: sysfx-line .22s ease forwards; }
+.sysfx__log span, .sysfx__tree span { display: block; opacity: 0; animation: sysfx-line .22s ease forwards; }
 @keyframes sysfx-line { to { opacity: 1; } }
 .sysfx__bar { width: min(460px, 80vw); height: 6px; background: rgba(0, 255, 65, .14); overflow: hidden; }
 .sysfx__bar i {
@@ -1787,4 +1797,162 @@ html.is-locked { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sysfx__sub { animation: none; }
+}
+
+/* ══ Glitch progresivo al mantener pulsado ═════════════════════════ */
+.preglitch {
+  position: fixed; inset: 0; z-index: 85; pointer-events: none;
+  opacity: 0; transition: opacity .18s ease; overflow: hidden;
+}
+.preglitch.is-on { opacity: 1; }
+.preglitch__rgb {
+  position: absolute; inset: -2%;
+  background:
+    linear-gradient(90deg, rgba(0, 255, 65, .45), transparent 24%, rgba(232, 54, 110, .3) 46%, transparent 68%, rgba(78, 185, 218, .4));
+  mix-blend-mode: screen;
+  opacity: calc(var(--p, 0) * .55);
+  filter: blur(1px);
+  animation: pre-rgb .18s steps(2) infinite;
+}
+.preglitch__bars {
+  position: absolute; inset: -12% -6%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 12px, rgba(0, 255, 65, .22) 12px 15px, transparent 15px 54px),
+    repeating-linear-gradient(0deg, transparent 0 44px, rgba(232, 54, 110, .18) 44px 47px, transparent 47px 118px),
+    repeating-linear-gradient(90deg, transparent 0 80px, rgba(255, 255, 255, .05) 80px 86px, transparent 86px 190px),
+    repeating-linear-gradient(90deg, transparent 0 210px, rgba(78, 185, 218, .12) 210px 218px, transparent 218px 420px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--p, 0) * .9);
+  transform: translateX(calc(var(--p, 0) * -16px)) skewX(calc(var(--p, 0) * -1deg));
+  animation: pre-bars .3s steps(3) infinite;
+  animation-duration: calc(.45s - var(--p, 0) * .32s);
+}
+.preglitch__scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 255, 65, .1) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+  opacity: calc(.15 + var(--p, 0) * .6);
+}
+@keyframes pre-rgb {
+  0%, 100% { transform: translateX(calc(var(--p, 0) * 8px)); }
+  50% { transform: translateX(calc(var(--p, 0) * -10px)); }
+}
+@keyframes pre-bars {
+  0% { transform: translateX(calc(var(--p, 0) * -16px)) skewX(calc(var(--p, 0) * -1deg)); }
+  50% { transform: translateX(calc(var(--p, 0) * 12px)) skewX(calc(var(--p, 0) * 1.2deg)); }
+  100% { transform: translateX(calc(var(--p, 0) * -6px)) skewX(calc(var(--p, 0) * -.6deg)); }
+}
+.preglitch.is-pulse { animation: pre-jolt .13s steps(2) 1; }
+@keyframes pre-jolt {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(-7px, 2px) skewX(1.2deg); }
+  66% { transform: translate(6px, -2px) skewX(-1deg); }
+}
+
+.hero.is-pressing .hero__name {
+  text-shadow:
+    calc(var(--p, 0) * 3px) 0 #4EB9DA,
+    calc(var(--p, 0) * -3px) 0 #E8366E,
+    0 0 calc(10px + var(--p, 0) * 22px) rgba(0, 255, 65, .6);
+}
+.hero.is-pressing .term {
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 65, .12),
+    0 0 calc(24px + var(--p, 0) * 48px) rgba(0, 255, 65, .28),
+    inset 0 0 70px rgba(0, 255, 65, .05);
+}
+.hero.is-pressing .matrix-hero {
+  filter: hue-rotate(calc(var(--p, 0) * -40deg)) saturate(calc(1 + var(--p, 0) * 1.2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .preglitch, .preglitch__rgb, .preglitch__bars { animation: none !important; }
+  .preglitch__rgb { opacity: calc(var(--p, 0) * .3); }
+  .preglitch__bars { opacity: calc(var(--p, 0) * .45); }
+}
+
+/* ══ Adaptación a zoom: capas al viewport completo ═════════════════ */
+.sysfx, .curtain, .preglitch, .crt {
+  left: 0; top: 0; right: auto; bottom: auto;
+  width: 100vw; height: 100vh; height: 100dvh;
+  max-width: 100vw; max-height: 100dvh;
+}
+@media (max-width: 480px) {
+  .sysfx__grid { grid-template-columns: 1fr; }
+  .sysfx__grid div:nth-child(2), .sysfx__grid div:nth-child(3) { display: none; }
+  .sysfx__sub { white-space: normal; width: 90vw; font-size: 7.5px; line-height: 1.5; text-align: center; }
+  .sysfx__ticker { white-space: normal; font-size: 7.5px; line-height: 1.6; padding: 0 8px; }
+}
+
+/* ══ Botón de sonido ═══════════════════════════════════════════════ */
+.snd {
+  font: 500 10px/1 var(--f-mono); letter-spacing: .08em; color: #00FF41;
+  background: rgba(0, 255, 65, .06); border: 1px solid rgba(0, 255, 65, .28);
+  padding: 8px 9px; cursor: pointer;
+}
+.snd:hover { border-color: #00FF41; box-shadow: 0 0 12px rgba(0, 255, 65, .3); }
+.snd.is-off { color: #FF3B5C; border-color: rgba(255, 59, 92, .4); }
+@media (max-width: 480px) { .snd { font-size: 9px; padding: 7px 6px; } }
+
+/* ══ BIOS ampliada: sistema + árbol de archivos ════════════════════ */
+.sysfx__boot {
+  display: none; flex-direction: column;
+  padding: clamp(14px, 4vh, 44px) clamp(16px, 4vw, 56px);
+}
+.sysfx.is-boot .sysfx__boot { display: flex; }
+.sysfx__bios { margin: 0 0 clamp(8px, 1.4vh, 16px); }
+.sysfx__bootgrid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1vh 3vw; flex: 1; min-height: 0; overflow: hidden;
+}
+.sysfx__log, .sysfx__tree {
+  margin: 0; min-height: 0; white-space: pre; overflow: hidden;
+  font: 400 clamp(10.5px, .55vw + 7px, 17px)/1.7 var(--f-mono);
+}
+.sysfx__tree { color: rgba(0, 255, 65, .68); }
+.sysfx__bootfoot {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: clamp(8px, 1.6vh, 18px);
+}
+.sysfx__bootfoot .sysfx__bar { flex: 0 0 auto; margin-top: 0; }
+.sysfx__bootstat {
+  margin: 0; min-width: 0; font: 400 9px/1.4 var(--f-mono); letter-spacing: .08em;
+  color: rgba(0, 255, 65, .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 900px) {
+  .sysfx__bootgrid { grid-template-columns: 1fr; gap: 0; }
+  .sysfx__log, .sysfx__tree { font-size: 9.5px; line-height: 1.45; }
+}
+
+/* ══ Glitch suave periódico del escritorio ═════════════════════════ */
+.desktop.is-glitching .desktop__inner {
+  animation: desk-jolt .34s steps(2) 2;
+}
+@keyframes desk-jolt {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, 0); }
+}
+.desktop.is-pressing .desktop__inner {
+  filter: contrast(calc(1 + var(--p, 0) * .25)) saturate(calc(1 + var(--p, 0) * .6));
+}
+.desktop.is-pressing .desktop__rain {
+  filter: hue-rotate(calc(var(--p, 0) * -30deg)) saturate(calc(1 + var(--p, 0)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop.is-glitching .desktop__inner { animation: none; }
+}
+
+/* ══ Tercer glitch: borrado y reescritura múltiple ═════════════════ */
+.is-rewriting::after {
+  content: '▌';
+  color: #00FF41;
+  margin-left: 1px;
+  animation: term-caret .7s steps(1) infinite;
+  text-shadow: 0 0 8px rgba(0, 255, 65, .8);
+}
+.desktop.is-rewriting .desktop__inner { text-shadow: 0 0 8px rgba(0, 255, 65, .25); }
+.desktop.is-rewriting .widget {
+  border-color: rgba(0, 255, 65, .6);
+  box-shadow: 0 0 30px rgba(0, 255, 65, .25);
 }

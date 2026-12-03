@@ -214,6 +214,7 @@
       return;
     }
     transitioning = true;
+    if (window.SFX) SFX.transition();
     if (curtainText) curtainText.textContent = label;
     curtain.classList.remove('is-open');
     curtain.classList.add('is-active');
@@ -338,6 +339,7 @@
 
     function showPug() {
       if (!pugFace || !staticOverlay || !radarGroup || !statusText) return;
+      if (window.SFX) SFX.warn();
       pugFace.style.opacity = '1';
       pugFace.style.transform = 'scale(1)';
       staticOverlay.style.opacity = '0.35';
@@ -402,6 +404,7 @@
 
     const poke = () => {
       if (!wrap || !bubble) return;
+      if (window.SFX) SFX.bark();
       pets++;
       if (petCount) petCount.textContent = `PET // ${String(pets).padStart(2, '0')}`;
       bubble.textContent = t('pug.woof');
@@ -442,6 +445,7 @@
     if (wrap) {
       wrap.addEventListener('click', e => {
         const r = wrap.getBoundingClientRect();
+        if (window.SFX) SFX.ping();
         ping(e.clientX - r.left, e.clientY - r.top);
         poke();
       });
@@ -456,6 +460,7 @@
 
     if (hex) {
       const scramble = () => {
+        if (window.SFX) SFX.glitch(.35);
         hex.querySelectorAll('text').forEach(tx => {
           const c = tx.textContent;
           if (c === '0' || c === '1') tx.textContent = Math.random() < 0.5 ? '0' : '1';
@@ -473,13 +478,228 @@
     }
   }
 
+  // ── Glitch progresivo / glitch suave del escritorio ──
+  let pressFxStop = () => {};
+  const SCRAMBLE_GLYPHS = '01#%&$@*ABCDEF';
+
+  function scrambleText(el, frames = 4) {
+    if (!el || el.dataset.scrambling) return;
+    const target = el.dataset.text || el.textContent;
+    if (!target) return;
+    el.dataset.scrambling = '1';
+    let n = 0;
+    const id = setInterval(() => {
+      n++;
+      el.textContent = target.replace(/./g, ch =>
+        ch === ' ' ? ' ' : (Math.random() < .55 ? SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)] : ch));
+      if (n >= frames) {
+        clearInterval(id);
+        el.textContent = target;
+        delete el.dataset.scrambling;
+      }
+    }, 35);
+  }
+
+  const DESK_SELECTORS = '.desktop__label, .icon-group__title, .icon__name, .icon__meta, .widget__name, .widget__alias, .widget__text, .widget__sub, .widget__tags li, .widget__list li, .widget__links a, .widget__foot span';
+
+  function scrambleDesktop(frames = 9) {
+    document.querySelectorAll(DESK_SELECTORS).forEach(el => scrambleText(el, frames));
+  }
+
+  let softCount = 0;
+
+  function rewriteDesktop() {
+    const els = [...document.querySelectorAll(DESK_SELECTORS)]
+      .filter(el => el.textContent.trim() && !el.dataset.scrambling);
+    if (!els.length) return;
+
+    const desk = document.querySelector('.desktop');
+    if (desk) desk.classList.add('is-rewriting');
+    if (window.SFX) { SFX.glitch(.5); SFX.hack(); }
+    const typing = setInterval(() => { if (window.SFX) SFX.tick(); }, 110);
+
+    let remaining = els.length;
+    els.forEach(el => {
+      const text = el.dataset.text || el.textContent;
+      el.dataset.scrambling = '1';
+      el.textContent = '';
+      el.classList.add('is-rewriting');
+
+      const delay = 120 + Math.random() * 900;
+      const per = Math.max(1, Math.ceil(text.length / 80));
+      const step = 14 + Math.random() * 12;
+      setTimeout(() => {
+        let pos = 0;
+        const id = setInterval(() => {
+          pos += per;
+          el.textContent = text.slice(0, pos);
+          if (pos >= text.length) {
+            clearInterval(id);
+            el.textContent = text;
+            el.classList.remove('is-rewriting');
+            delete el.dataset.scrambling;
+            if (--remaining <= 0) {
+              clearInterval(typing);
+              if (desk) desk.classList.remove('is-rewriting');
+            }
+          }
+        }, step);
+      }, delay);
+    });
+  }
+
+  const heroPressing = () => !!document.querySelector('.hero.is-pressing');
+
+  function softGlitch() {
+    const desk = document.querySelector('.desktop');
+    const fx = document.querySelector('.preglitch');
+    const sys = document.querySelector('.sysfx');
+    if (!desk || !fx || transitioning) return;
+    if (sys && sys.classList.contains('is-on')) return;
+    if (heroPressing() || desk.classList.contains('is-pressing')) return;
+    const r = desk.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > window.innerHeight) return;
+    if (desk.classList.contains('is-rewriting')) return;
+
+    softCount++;
+    fx.style.setProperty('--p', '.38');
+    fx.classList.remove('is-pulse');
+    void fx.offsetWidth;
+    fx.classList.add('is-on', 'is-pulse');
+    desk.classList.add('is-glitching');
+    if (softCount % 3 === 0) rewriteDesktop();
+    else scrambleDesktop(20);
+    if (window.SFX) { SFX.glitch(.4); SFX.hack(); }
+
+    setTimeout(() => {
+      if (heroPressing() || desk.classList.contains('is-pressing')) return;
+      fx.classList.remove('is-on', 'is-pulse');
+      fx.style.removeProperty('--p');
+      desk.classList.remove('is-glitching');
+    }, 900);
+  }
+
+  function setupProgressiveGlitch() {
+    const hero = document.querySelector('.hero');
+    const desk = document.querySelector('.desktop');
+    const fx = document.querySelector('.preglitch');
+    if (!hero || !fx) return;
+
+    const THRESHOLD = 1600;
+    let active = false;
+    let raf = 0;
+    let started = 0;
+    let stepDone = -1;
+
+    function pulse() {
+      fx.classList.remove('is-pulse');
+      void fx.offsetWidth;
+      fx.classList.add('is-pulse');
+      setTimeout(() => fx.classList.remove('is-pulse'), 140);
+      if (window.SFX) SFX.tick();
+      if (reducedMotion) return;
+      document.querySelectorAll('.hero__name-line').forEach(el => scrambleText(el, 4));
+      scrambleText(document.querySelector('.term__cmd b'), 4);
+      scrambleText(document.querySelector('.hero__role'), 4);
+      if (desk && desk.getBoundingClientRect().top < window.innerHeight) scrambleDesktop(6);
+    }
+
+    function stop() {
+      if (!active) return;
+      active = false;
+      cancelAnimationFrame(raf);
+      hero.classList.remove('is-pressing');
+      if (desk) { desk.classList.remove('is-pressing'); desk.style.removeProperty('--p'); }
+      fx.classList.remove('is-on', 'is-pulse');
+      hero.style.removeProperty('--p');
+      fx.style.removeProperty('--p');
+      if (window.SFX) SFX.pressStop();
+    }
+
+    function start() {
+      if (active) return;
+      const sys = document.querySelector('.sysfx');
+      if (sys && sys.classList.contains('is-on')) return;
+      active = true;
+      started = performance.now();
+      stepDone = -1;
+      hero.style.setProperty('--p', '0');
+      fx.style.setProperty('--p', '0');
+      fx.classList.add('is-on');
+      hero.classList.add('is-pressing');
+      if (desk) { desk.classList.add('is-pressing'); desk.style.setProperty('--p', '0'); }
+      if (window.SFX) SFX.pressStart();
+
+      const loop = now => {
+        if (!active) return;
+        const p = Math.min(1, (now - started) / THRESHOLD);
+        hero.style.setProperty('--p', p.toFixed(3));
+        fx.style.setProperty('--p', p.toFixed(3));
+        if (desk) desk.style.setProperty('--p', p.toFixed(3));
+        if (window.SFX) SFX.pressLevel(p);
+        const step = Math.floor(p * 8);
+        if (step > stepDone && step > 0) {
+          stepDone = step;
+          pulse();
+        }
+        if (p >= 1) { stop(); return; }
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    }
+
+    const canStart = e => {
+      if (e.button && e.button !== 0) return false;
+      if (e.target.closest('a, button, input, textarea, select, .term__bar, .hud-rail, .win, .taskbar, .icon, .widget')) return false;
+      return true;
+    };
+    hero.addEventListener('pointerdown', e => { if (canStart(e)) start(); });
+    if (desk) desk.addEventListener('pointerdown', e => { if (canStart(e)) start(); });
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    window.addEventListener('blur', stop);
+    pressFxStop = stop;
+  }
+
+  function setupDesktopRefresh() {
+    const desk = document.querySelector('.desktop');
+    if (!desk) return;
+    let timer = 0;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const r = desk.getBoundingClientRect();
+        const visible = !document.hidden && r.bottom > 80 && r.top < window.innerHeight;
+        if (visible) softGlitch();
+        schedule();
+      }, 5000 + Math.random() * 5000);
+    };
+    const start = () => {
+      if (timer) return;
+      schedule();
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      timer = 0;
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) start(); else stop(); });
+      }, { threshold: .25 }).observe(desk);
+    } else {
+      start();
+    }
+  }
+
   // ── Glitch de pantalla completa + defensa + reinicio del sistema ──
   function runSystemGlitch() {
     const fx = document.querySelector('.sysfx');
     const log = document.getElementById('sysfx-log');
     if (!fx || fx.classList.contains('is-on')) return;
+    pressFxStop();
 
     fx.classList.add('is-on');
+    if (window.SFX) { SFX.glitch(1); SFX.alarm(1.4); }
     document.documentElement.classList.add('is-locked');
     if (curtainRain) curtainRain.stop();
 
@@ -504,10 +724,16 @@
 
     const cols = [];
     if (grid) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const nCols = Math.max(1, Math.min(7, Math.round(vw / 330)));
+      const fontSize = vw <= 640 ? 8 : 9.5;
+      const rows = Math.max(18, Math.ceil((vh * 0.88) / (fontSize * 1.45)));
+      grid.style.gridTemplateColumns = `repeat(${nCols}, 1fr)`;
       grid.replaceChildren();
-      for (let c = 0; c < 3; c++) {
+      for (let c = 0; c < nCols; c++) {
         const col = document.createElement('div');
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < rows; i++) {
           const s = document.createElement('span');
           s.textContent = line();
           col.append(s);
@@ -519,7 +745,9 @@
 
     let threats = 0;
     let packets = 0;
+    let beat = 0;
     const tick = setInterval(() => {
+      beat++;
       threats += 1 + Math.floor(Math.random() * 7);
       packets += 3 + Math.floor(Math.random() * 18);
       cols.forEach(col => {
@@ -535,29 +763,119 @@
         ? 'INTRUSION DETECTED // COUNTERMEASURES ACTIVE'
         : 'DEFENDING SYSTEM // TRACING SOURCE';
       if (err && Math.random() < .55) err.textContent = '// 0x' + Math.random().toString(16).slice(2, 10).toUpperCase();
+      if (window.SFX && beat % 6 === 0) SFX.hack();
     }, reducedMotion ? 160 : 40);
 
-    const lines = [
-      '> memory check ............ 640K OK',
-      '> mounting ~/portfolio ..... OK',
-      '> restoring matrix.stream .. OK',
-      '> reboot sequence .......... OK'
+    const sysLines = [
+      'TAMARINGO BIOS v4.1.0',
+      'COPYRIGHT (C) 1984-2026 TAMARINGO SYSTEMS',
+      '----------------------------------------',
+      'CPU: MATRIX CORE i9 @ 4.77 MHz',
+      'MEMORY TEST: 640K ............... OK',
+      'EXTENDED MEMORY: 16384K ......... OK',
+      'VIDEO: CRT-80x25 GREEN .......... OK',
+      'AUDIO: PC SPEAKER 1-BIT ......... OK',
+      'NET: MATRIX-LINK 10BASE-T ....... OK',
+      'DISK 0: TAMARINGO_HDD 512MB ..... OK',
+      'DISK 1: PROJECTS.IMG 8192MB ..... OK',
+      'IRQ 0: TIMER ................... OK',
+      'IRQ 1: KEYBOARD ................ OK',
+      'IRQ 14: IDE0 ................... OK',
+      'ROM CHECKSUM ................... OK',
+      'MOUNT /home/tamaringo ........... OK',
+      'FILESYSTEM CHECK ................ OK',
+      'LOADING KERNEL matrix.sys ....... OK',
+      'DECOMPRESS assets.tar.gz ........ OK',
+      'STARTING DESKTOP SERVICE ........ OK',
+      'RESTORING SESSION ............... OK'
     ];
+
+    const treeLines = [
+      'tamaringo@portfolio:~$ tree -L 3 ~/portfolio',
+      '/home/tamaringo/portfolio',
+      '├── index.html',
+      '├── .nojekyll',
+      '├── css/',
+      '│   └── style.css',
+      '├── js/',
+      '│   ├── main.js',
+      '│   ├── desktop.js',
+      '│   ├── data.js',
+      '│   ├── loom.js',
+      '│   ├── matrix-hero.js',
+      '│   └── sfx.js',
+      '├── img/',
+      '│   ├── favicon.svg',
+      '│   ├── protocolo-alfa.png',
+      '│   ├── yoru-gameplay.png',
+      '│   └── yoru-menu.png',
+      '└── video/',
+      '    └── protocolo-alfa.mp4',
+      '',
+      '4 directories, 14 files'
+    ];
+
+    const tree = document.getElementById('sysfx-tree');
+    const bootstat = document.getElementById('sysfx-bootstat');
 
     setTimeout(() => {
       clearInterval(tick);
       fx.classList.add('is-boot');
       if (log) log.textContent = '';
-      lines.forEach((line, i) => {
-        setTimeout(() => {
-          if (!log) return;
-          const s = document.createElement('span');
-          s.textContent = line;
-          log.append(s);
-        }, 260 + i * 360);
-      });
-      setTimeout(() => { window.location.reload(); }, 2200);
+      if (tree) tree.textContent = '';
+      if (window.SFX) { SFX.secure(); SFX.boot(); }
+
+      let printed = 0;
+      const print = (el, text) => {
+        if (!el) return;
+        const s = document.createElement('span');
+        s.textContent = text;
+        el.append(s);
+        printed++;
+        if (printed % 2 === 0 && window.SFX) SFX.tick();
+      };
+
+      sysLines.forEach((line, i) => setTimeout(() => print(log, line), 160 + i * 80));
+      treeLines.forEach((line, i) => setTimeout(() => print(tree, line), 300 + i * 55));
+      setTimeout(() => { if (bootstat) bootstat.textContent = 'MOUNTING ~/portfolio // FILESYSTEM OK'; }, 800);
+      setTimeout(() => { if (bootstat) bootstat.textContent = 'KERNEL LOADED // STARTING DESKTOP'; }, 1600);
+
+      const total = Math.max(160 + sysLines.length * 80, 300 + treeLines.length * 55) + 700;
+      setTimeout(() => {
+        if (bootstat) bootstat.textContent = 'SESSION RESTORED // BIOS CHECKSUM OK';
+        if (window.SFX) SFX.ready();
+      }, total);
+      setTimeout(() => { window.location.reload(); }, total + 700);
     }, 1500);
+  }
+
+  // ── Sonido: gestos, clics y toggle ──
+  function setupSound() {
+    document.addEventListener('pointerdown', () => { if (window.SFX) SFX.init(); }, { once: true });
+    document.addEventListener('click', e => {
+      const el = e.target.closest('a, button, [data-action]');
+      if (!el) return;
+      if (el.closest('.snd, .icon, .win__close, .win__min, .taskbar__win, .hud-radar-wrap')) return;
+      if (window.SFX) SFX.click();
+    });
+    document.querySelectorAll('.nav__links a').forEach(a =>
+      a.addEventListener('pointerenter', () => { if (window.SFX) SFX.hover(); }));
+
+    const sndBtn = $('.snd');
+    if (sndBtn) {
+      const sync = () => {
+        const on = window.SFX ? SFX.isOn() : false;
+        sndBtn.textContent = on ? 'SND//ON' : 'SND//OFF';
+        sndBtn.classList.toggle('is-off', !on);
+      };
+      sync();
+      sndBtn.addEventListener('click', () => {
+        if (!window.SFX) return;
+        const on = SFX.toggle();
+        sync();
+        if (on) SFX.click();
+      });
+    }
   }
 
   // ── Arranque ──
@@ -572,7 +890,10 @@
   setupHeroText();
   setupPug();
   setupRailFX();
+  setupProgressiveGlitch();
+  setupDesktopRefresh();
   setupTransition();
+  setupSound();
 
   showStreamId();
   const seedBtn = $('.seed__btn');
