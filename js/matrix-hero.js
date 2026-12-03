@@ -65,15 +65,15 @@
     for (let i = 0; i < colCount; i++) columns.push(createColumn());
   }
 
-  function resize() {
+  function resizeCanvas() {
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const parent = canvas.parentElement;
-    const cw = parent.clientWidth;
-    const ch = parent.clientHeight;
-    width = canvas.width = Math.round(cw * dpr);
-    height = canvas.height = Math.round(ch * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rect = parent.getBoundingClientRect();
+    const cw = Math.floor(rect.width);
+    const ch = Math.floor(rect.height);
+    width = canvas.width = cw;
+    height = canvas.height = ch;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     canvas.style.width = cw + 'px';
     canvas.style.height = ch + 'px';
     initColumns();
@@ -320,8 +320,11 @@
       canvas = canvasEl;
       lang = currentLang || 'en';
       ctx = canvas.getContext('2d', { alpha: false });
-      resize();
-      window.addEventListener('resize', resize);
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(canvas.parentElement);
 
       canvas.addEventListener('mousemove', e => {
         const rect = canvas.getBoundingClientRect();
@@ -359,7 +362,7 @@
     },
     destroy() {
       cancelAnimationFrame(animationId);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('mousedown', startPress);
       window.removeEventListener('mouseup', endPress);
       window.removeEventListener('touchend', endPress);
