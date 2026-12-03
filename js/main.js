@@ -28,13 +28,14 @@
   const hasCover = p => (p.img || p.video ? 1 : 0);
   const imgsOf = p => (Array.isArray(p.img) ? p.img : p.img ? [p.img] : []);
   const imgUrl = src => (src.startsWith('http') ? src : (src.includes('.') ? `img/${src}` : `img/${src}.webp`));
+  const videoPoster = v => (v.poster != null ? v.poster : (v.loop ? `video/${v.loop}.webp` : null));
 
   // todo lo que se ve en la ficha: el tráiler, las portadas de la tarjeta y la galería de data.js
   function gallery(p) {
     const items = [];
     const v = p.video;
-    if (v && v.full) items.push({ video: v.full[lang], poster: v.loop ? `video/${v.loop}.webp` : null });
-    else if (v) items.push({ video: `video/${v.loop}.mp4`, poster: `video/${v.loop}.webp` });
+    if (v && v.full) items.push({ video: v.full[lang], poster: videoPoster(v) });
+    else if (v) items.push({ video: `video/${v.loop}.mp4`, poster: videoPoster(v) });
     imgsOf(p).forEach(src => items.push({ img: imgUrl(src) }));
     (p.gallery || []).forEach(g => items.push(typeof g === 'string' ? { img: imgUrl(g) }
       : { video: g.src, poster: g.poster }));
@@ -68,10 +69,16 @@
     let media;
     if (p.video) {
       const v = p.video;
-      media = h('div', { class: `card__media card__media--video${v.fit === 'contain' ? ' is-contain' : ''}`,
-                         style: v.bg ? `background:${v.bg}` : null },
-        h('video', { 'data-src': `video/${v.loop}.mp4`, poster: `video/${v.loop}.webp`,
-                     muted: '', loop: '', playsinline: '', preload: 'none', 'aria-label': L.title }));
+      const vid = h('video', { 'data-src': `video/${v.loop}.mp4`, poster: videoPoster(v),
+                     muted: '', loop: v.alternate ? undefined : '', playsinline: '', preload: 'none', 'aria-label': L.title });
+      const box = h('div', { class: `card__media card__media--video${v.fit === 'contain' ? ' is-contain' : ''}${v.alternate ? ' card__media--swap' : ''}`,
+                             style: v.bg ? `background:${v.bg}` : null }, vid);
+      if (v.alternate) {
+        // portada alterna: vídeo → captura → vídeo…
+        box.append(h('img', { class: 'card__swap-still', src: imgUrl(imgs[0] || v.poster), alt: '', loading: 'lazy' }));
+        if (reducedMotion) box.classList.add('is-still');
+      }
+      media = box;
     } else if (imgs.length) {
       media = h('div', { class: `card__media${imgs.length > 1 ? ' card__media--duo' : ''}` },
         imgs.map((src, i) => h('img', { src: imgUrl(src), alt: i === 0 ? L.title : '', loading: 'lazy' })),
@@ -224,6 +231,7 @@
 
       setTimeout(drawCovers, 0);
       watchVideos();
+      watchSwaps();
       document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
     } catch (err) {
       console.error('Render error:', err);
@@ -235,9 +243,13 @@
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const e of entries) {
       const v = e.target;
+      const box = v.closest('.card__media--swap');
+      if (box) box.dataset.visible = e.isIntersecting ? '1' : '';
       if (e.isIntersecting) {
         if (!v.src) v.src = v.dataset.src;
-        v.play().catch(() => {});
+        if (box && box.classList.contains('is-still')) {
+          if (!v.error) swapReplay(box);
+        } else v.play().catch(() => {});
       } else v.pause();
     }
   }, { threshold: 0.35 }) : null;
@@ -245,6 +257,33 @@
   function watchVideos() {
     if (reducedMotion || !io) return;
     document.querySelectorAll('video[data-src]').forEach(v => { v.muted = true; io.observe(v); });
+  }
+
+  // portada alterna (vídeo → captura → vídeo…): al terminar el vídeo se muestra la imagen
+  // y unos segundos después vuelve a empezar.
+  function swapReplay(box) {
+    const v = box.querySelector('video');
+    if (!v || v.error) return;
+    box.classList.remove('is-still');
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }
+
+  function watchSwaps() {
+    document.querySelectorAll('.card__media--swap').forEach(box => {
+      const v = box.querySelector('video');
+      if (!v) return;
+      const still = () => box.classList.add('is-still');
+      v.addEventListener('ended', () => {
+        still();
+        clearTimeout(box._swapTimer);
+        box._swapTimer = setTimeout(() => {
+          if (box.dataset.visible === '1') swapReplay(box);
+        }, 4200);
+      });
+      v.addEventListener('error', still);
+      if (reducedMotion) still();
+    });
   }
 
   // ── ficha del trabajo: visor grande con capturas y vídeos ──

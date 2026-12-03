@@ -57,6 +57,7 @@ window.SKILLS = {
 window.PROJECTS = [
   // ───────────── JUEGOS ─────────────
   { id: 'protocolo-alfa', pillar: 'juegos', featured: true, year: '2026',
+    video: { loop: 'protocolo-alfa', poster: 'img/protocolo-alfa.png', alternate: true },
     img: 'protocolo-alfa.png',
     tags: ['C#', 'Unity', '2D', 'Game Design'],
     links: { repo: 'https://github.com/TamaringoExpress/PROTOCOLO_ALFA_FRACMENTADO' },
@@ -66,6 +67,16 @@ window.PROJECTS = [
     en: { title: 'PROTOCOLO_ALFA_FRACMENTADO', status: 'Final project',
       text: 'Kingdom 2D-inspired game developed as a final project for the second academic cycle. Kingdom management, building and real-time strategy.',
       role: 'Full design and code. The challenge: balancing kingdom economy with territorial expansion and random events.' } },
+
+  { id: 'yoru-ga-chikazuiteimasu', pillar: 'juegos', year: '2026',
+    img: 'yoru-gameplay.png',
+    gallery: ['yoru-menu.png'],
+    tags: ['Construct 3', '2D', 'Plataformas'],
+    links: { play: 'https://www.construct.net/en/free-online-games/yoru-fa-chikazuiteimasu-81985/play' },
+    es: { title: 'Yoru ga Chikazuiteimasu', status: 'Primer intento',
+      text: '¡Bienvenidos a mi jueguito fachero facherín! Se hizo para una tareíta, así que es uno de mis primeros intentos. Espero que si no les gusta, encuentran fallos o tienen ideas para mejorar, me avisen y con gusto lo puedo mejorar. ¡Muchas gracias, fieras!' },
+    en: { title: 'Yoru ga Chikazuiteimasu', status: 'First attempt',
+      text: 'Welcome to my cool little game! It was made for a small assignment, so it is one of my first attempts. If you do not like it, find bugs or have ideas to improve it, let me know and I will gladly make it better. Thanks a lot, friends!' } },
 
   // ───────────── SOFTWARE ─────────────
   { id: 'tarea-basedatos', pillar: 'software', year: '2026',
