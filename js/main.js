@@ -546,16 +546,27 @@
   // ── HUD rails: ocultar en Hero, mostrar al hacer scroll ──
   const hero = document.querySelector('.hero');
   const hudRails = document.querySelectorAll('.hud-rail');
+  let railsWereActive = false;
+
   if (hero && hudRails.length) {
     const heroObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
+        const isVisible = !entry.isIntersecting;
         hudRails.forEach(rail => {
-          if (entry.isIntersecting) {
-            rail.classList.remove('is-active');
-          } else {
+          if (isVisible) {
             rail.classList.add('is-active');
+          } else {
+            rail.classList.remove('is-active');
           }
         });
+        // Reiniciar ciclo del pug cuando los rieles aparecen
+        if (isVisible && !railsWereActive) {
+          railsWereActive = true;
+          if (typeof schedulePug === 'function') {
+            setTimeout(() => schedulePug(), 1500);
+          }
+        }
+        if (!isVisible) railsWereActive = false;
       });
     }, { threshold: 0.1 });
     heroObserver.observe(hero);
