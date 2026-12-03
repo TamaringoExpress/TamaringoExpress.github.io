@@ -1,18 +1,18 @@
 /* ── Tokens: tintes andinos sobre añil ───────────────────────────── */
 :root {
-  --anil: #11163A;       /* fondo: añil de noche */
-  --anil-2: #1A2150;     /* superficies */
-  --hilo: #2E3873;       /* líneas y bordes */
-  --noche: #0A0D26;      /* marco de los tocapus */
-  --lana: #EEE7D7;       /* texto: lana sin teñir */
-  --lana-2: #B9B7CC;     /* texto secundario */
-  --cochinilla: #E8366E; /* juegos */
-  --maiz: #F4B740;       /* web / 3D */
-  --chilca: #43B98C;     /* software / IA */
-  --qocha: #4EB9DA;      /* herramientas */
+  --anil: #050805;       /* fondo matrix negro profundo */
+  --anil-2: #0a0a0a;     /* superficies */
+  --hilo: #002200;       /* líneas y bordes oscuros */
+  --noche: #000000;      /* marco negro */
+  --lana: #00FF41;       /* texto: verde matrix brillante */
+  --lana-2: #008F11;     /* texto secundario verde oscuro */
+  --cochinilla: #00FF41; /* juegos: verde matrix */
+  --maiz: #4EB9DA;       /* web / 3D: cian */
+  --chilca: #00FF41;     /* software / IA: verde matrix */
+  --qocha: #4EB9DA;      /* herramientas: cian */
 
   --f-display: 'Jersey 15', 'Martian Mono', monospace;
-  --f-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --f-body: 'Martian Mono', monospace;
   --f-mono: 'Martian Mono', ui-monospace, monospace;
 
   --gutter: clamp(16px, 4vw, 40px);
@@ -65,13 +65,14 @@ a { color: inherit; }
 
 /* ── Hero: el telar ──────────────────────────────────────────────── */
 .hero { position: relative; min-height: min(92svh, 860px); display: flex; align-items: flex-end; overflow: hidden; }
-.matrix-hero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #050805; }
+.matrix-hero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #050805; z-index: 0; }
 .hero__panel {
-  position: relative; z-index: 1;
+  position: relative; z-index: 2;
   margin: 0 0 clamp(16px, 6vh, 64px) var(--gutter);
   max-width: 620px; padding: clamp(22px, 3vw, 36px) clamp(22px, 3vw, 40px) clamp(24px, 3vw, 36px);
   background: var(--anil); box-shadow: 10px 10px 0 var(--noche);
 }
+.hero-hidden { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.3s ease; }
 .hero__role { margin: 0 0 18px; font: 500 12px/1.5 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--maiz); }
 .hero__name { margin: 0; font: 400 clamp(76px, 12vw, 164px)/.78 var(--f-display); letter-spacing: .01em; }
 .hero__lead { margin: 22px 0 26px; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; max-width: 34ch; }
@@ -88,17 +89,19 @@ a { color: inherit; }
 
 .seed {
   position: absolute; z-index: 1; right: var(--gutter); bottom: clamp(16px, 6vh, 64px);
-  background: var(--noche); padding: 12px 14px; max-width: 240px;
-  font: 400 11px/1.5 var(--f-mono); color: var(--lana-2);
+  background: transparent; padding: 12px 14px; max-width: 240px;
+  font: 400 11px/1.5 var(--f-mono); color: #003B00;
+  opacity: 0.35;
+  mix-blend-mode: screen;
 }
 .seed p { margin: 0; }
-.seed b { color: var(--lana); font-weight: 500; }
-.seed__note { margin-top: 4px !important; }
+.seed b { color: var(--lana); font-weight: 500; opacity: 0.5; }
+.seed__note { margin-top: 4px !important; opacity: 0.4; }
 .seed__btn {
-  margin-top: 10px; font: 500 11px/1 var(--f-mono); color: var(--maiz); background: none; cursor: pointer;
-  border: 1px solid var(--maiz); border-radius: 3px; padding: 8px 10px;
+  margin-top: 10px; font: 500 11px/1 var(--f-mono); color: var(--lana); background: none; cursor: pointer;
+  border: 1px solid var(--lana); border-radius: 3px; padding: 8px 10px; opacity: 0.6;
 }
-.seed__btn:hover { background: var(--maiz); color: var(--noche); }
+.seed__btn:hover { background: var(--lana); color: var(--noche); opacity: 1; }
 @media (max-width: 720px) {
   .hero { flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: min(88svh, 760px); }
   .hero__panel { margin: 0 var(--gutter) 12px; box-shadow: 6px 6px 0 var(--noche); }
