@@ -434,6 +434,30 @@
   }
   decodeHeroName();
 
+  // ── Títulos de sección: se decodifican al entrar en pantalla ──
+  if (!reducedMotion) {
+    const glyphs = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&/*+-<>';
+    const titleIO = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        titleIO.unobserve(el);
+        const target = el.textContent.trim();
+        if (!target) return;
+        const frames = 16;
+        let f = 0;
+        const id = setInterval(() => {
+          f++;
+          const solved = Math.floor((f / frames) * target.length);
+          el.textContent = target.replace(/./g, (ch, i) =>
+            i < solved || ch === ' ' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]);
+          if (f >= frames) { clearInterval(id); el.textContent = target; }
+        }, 30);
+      });
+    }, { threshold: .45 });
+    document.querySelectorAll('.section__title, .foot__title').forEach(el => titleIO.observe(el));
+  }
+
   // ── Typewriter ──
   let typewriterIdx = 0, typewriterChar = 0, typewriterDir = 1, typewriterTimer = 0;
   const typewriterEl = document.createElement('span');
@@ -525,6 +549,26 @@
   // ── Riel izquierdo: puntero de scroll en regla SVG ───────────────────
   const railPointer = document.getElementById('rail-pointer');
   const railLeftCounter = document.getElementById('rail-left-counter');
+  const railLeftSection = document.getElementById('rail-left-section');
+  const railRightSection = document.getElementById('rail-right-section');
+  const navProgress = document.querySelector('.nav__progress i');
+
+  const SECTION_LABELS = {
+    juegos: 'JUEGOS', web: 'WEB', software: 'SOFTWARE', trabajos: 'PROJECTS',
+    habilidades: 'SKILLS', experiencia: 'EXPERIENCE', metodo: 'METHOD'
+  };
+
+  function updateRailSection() {
+    const probe = (window.scrollY || document.documentElement.scrollTop) + window.innerHeight * 0.35;
+    let id = '';
+    document.querySelectorAll('main section[id]').forEach(sec => {
+      const top = sec.getBoundingClientRect().top + window.scrollY;
+      if (top <= probe) id = sec.id;
+    });
+    const label = SECTION_LABELS[id] || (id ? id.toUpperCase() : 'HERO');
+    if (railLeftSection) railLeftSection.textContent = label;
+    if (railRightSection) railRightSection.textContent = label;
+  }
 
   function updateRailPointer() {
     if (!railPointer || !railLeftCounter) return;
@@ -542,16 +586,29 @@
     // Contador dinámico LOC // XX%
     const locPercent = Math.round(progress * 100);
     railLeftCounter.textContent = `LOC // ${locPercent.toString().padStart(3, '0')}%`;
+    if (navProgress) navProgress.style.transform = `scaleX(${progress})`;
+    updateRailSection();
   }
 
   window.addEventListener('scroll', updateRailPointer, { passive: true });
   updateRailPointer();
 
+  // telemetría viva en el riel derecho
+  const railStatusDetail = document.getElementById('rail-right-status-detail');
+  if (railStatusDetail && !reducedMotion) {
+    const states = ['NOMINAL', 'STABLE', 'LOCKED', 'SYNCED'];
+    setInterval(() => {
+      if (railStatusDetail.textContent.includes('CORRUPTED')) return;
+      railStatusDetail.textContent = `SIGNAL ${states[Math.floor(Math.random() * states.length)]} · ${8 + Math.floor(Math.random() * 34)}ms`;
+    }, 3400);
+  }
+
   // ── Riel derecho: easter egg del Pug en el radar ─────────────────────
   const pugFace = document.getElementById('hud-pug');
   const staticOverlay = document.getElementById('static-overlay');
   const radarGroup = document.getElementById('radar-group');
-  const statusText = document.querySelector('.hud-rail--right .hud-rail__status-text');
+  const statusText = document.getElementById('rail-right-status');
+  const statusDetail = document.getElementById('rail-right-status-detail');
   const scanlineBar = document.querySelector('.scanline-bar');
 
   let pugTimeoutId = null;
@@ -583,6 +640,7 @@
       statusText.textContent = 'STATUS // ANOMALOUS_UNIT';
       statusText.classList.add('hud-rail__status-text');
     }
+    if (statusDetail) statusDetail.textContent = 'SIGNAL CORRUPTED';
 
     // Línea de escaneo
     if (scanlineBar) {
@@ -600,6 +658,7 @@
       if (statusText) {
         statusText.textContent = 'STATUS // SECURE';
       }
+      if (statusDetail) statusDetail.textContent = 'SIGNAL NOMINAL';
       pugVisible = false;
 
       // Programar siguiente aparición
