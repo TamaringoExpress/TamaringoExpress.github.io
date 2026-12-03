@@ -164,6 +164,16 @@
       h('p', { class: 'ai__hw', text: A.hw }));
   }
 
+  // ── Scroll Reveal (definido antes de render para usarlo dentro) ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
   function render() {
     try {
       document.documentElement.lang = lang;
@@ -214,6 +224,7 @@
 
       setTimeout(drawCovers, 0);
       watchVideos();
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
     } catch (err) {
       console.error('Render error:', err);
     }
@@ -398,18 +409,6 @@
   }
   requestAnimationFrame(typewriterLoop);
 
-  // ── Scroll Reveal ──
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
   // ── Pills de habilidades → resaltar proyectos ──
   const skillEls = document.querySelectorAll('.skills__list li, .skills__strengths-list li');
   const projectCards = document.querySelectorAll('.card[data-id]');
@@ -543,4 +542,22 @@
 
   // Iniciar el ciclo del pug
   schedulePug();
+
+  // ── HUD rails: ocultar en Hero, mostrar al hacer scroll ──
+  const hero = document.querySelector('.hero');
+  const hudRails = document.querySelectorAll('.hud-rail');
+  if (hero && hudRails.length) {
+    const heroObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        hudRails.forEach(rail => {
+          if (entry.isIntersecting) {
+            rail.classList.remove('is-active');
+          } else {
+            rail.classList.add('is-active');
+          }
+        });
+      });
+    }, { threshold: 0.1 });
+    heroObserver.observe(hero);
+  }
 })();

@@ -618,8 +618,14 @@ a { color: inherit; }
   box-sizing: border-box;
   overflow: visible;
   display: none;
-  opacity: 0.85;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
   filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.45));
+}
+.hud-rail.is-active {
+  opacity: 0.85;
+  visibility: visible;
 }
 .hud-rail--left { left: clamp(20px, 4vw, 80px); }
 .hud-rail--right { right: clamp(20px, 4vw, 80px); }
@@ -650,6 +656,14 @@ a { color: inherit; }
 #hud-pug {
   opacity: 0;
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#hud-pug.visible {
+  opacity: 1;
+}
+
+/* Estática/interferencia cuando aparece el pug - afecta también al pug independiente */
+.hud-rail--right.static-interference #hud-pug {
+  animation: static-shake 0.15s infinite;
 }
 
 /* ── Riel Derecho ── */
