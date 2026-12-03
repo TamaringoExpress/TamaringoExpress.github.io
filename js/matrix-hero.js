@@ -37,7 +37,7 @@
   let rebootStart = 0;
   const ERROR_DURATION = 800;
   const REBOOT_DURATION = 3000;
-  const PRESS_THRESHOLD = 5000;
+  const PRESS_THRESHOLD = 3000;
   let lang = 'en';
 
   function rand(min, max) { return Math.random() * (max - min) + min; }
@@ -252,9 +252,24 @@
     }
   }
 
+  function hideOverlay() {
+    const panel = document.querySelector('.hero__panel');
+    const seed = document.querySelector('.seed');
+    if (panel) panel.classList.add('hero-hidden');
+    if (seed) seed.classList.add('hero-hidden');
+  }
+
+  function showOverlay() {
+    const panel = document.querySelector('.hero__panel');
+    const seed = document.querySelector('.seed');
+    if (panel) panel.classList.remove('hero-hidden');
+    if (seed) seed.classList.remove('hero-hidden');
+  }
+
   function triggerCollapse() {
     state = 'error';
     errorStart = performance.now();
+    hideOverlay();
     setTimeout(() => {
       state = 'rebooting';
       rebootStart = performance.now();
@@ -263,6 +278,7 @@
         pressProgress = 0;
         isPressed = false;
         initColumns();
+        showOverlay();
       }, REBOOT_DURATION);
     }, ERROR_DURATION);
   }
