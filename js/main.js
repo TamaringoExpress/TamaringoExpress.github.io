@@ -482,7 +482,7 @@
   updateRailPointer();
 
   // ── Riel derecho: easter egg del Pug en el radar ─────────────────────
-  const pugFace = document.getElementById('pug-face');
+  const pugFace = document.getElementById('hud-pug');
   const staticOverlay = document.getElementById('static-overlay');
   const radarGroup = document.getElementById('radar-group');
   const statusText = document.querySelector('.hud-rail--right .hud-rail__status-text');
@@ -527,7 +527,7 @@
     // Desaparecer tras 3 segundos
     setTimeout(() => {
       pugFace.style.opacity = '0';
-      pugFace.style.transform = 'scale(0.8)';
+      pugFace.style.transform = 'scale(1)';
       staticOverlay.style.opacity = '0';
       radarGroup.classList.remove('static-interference');
       document.querySelector('.hud-rail--right').classList.remove('static-interference');

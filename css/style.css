@@ -610,19 +610,22 @@ a { color: inherit; }
 /* ── 7. Rieles HUD / Telemetría (SVG detallado) ─────────────────────── */
 .hud-rail {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  width: 220px;
+  top: 88px;
+  bottom: 24px;
+  width: 200px;
   pointer-events: none;
-  z-index: 5;
+  z-index: 4;
+  box-sizing: border-box;
+  overflow: visible;
   display: none;
-  opacity: 0.6;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.45));
 }
-.hud-rail--left { left: 24px; }
-.hud-rail--right { right: 24px; }
+.hud-rail--left { left: clamp(20px, 4vw, 80px); }
+.hud-rail--right { right: clamp(20px, 4vw, 80px); }
 
-@media (min-width: 1201px) {
-  .hud-rail { display: block; }
+@media (max-width: 1280px) {
+  .hud-rail { display: none !important; }
 }
 
 .hud-svg {
@@ -637,6 +640,12 @@ a { color: inherit; }
 
 #rail-pointer {
   transition: cy 0.15s linear;
+}
+
+/* Pug pixel-art Easter Egg */
+#hud-pug {
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 /* ── Riel Derecho ── */

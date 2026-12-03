@@ -308,21 +308,18 @@
       <circle cx="0" cy="0" r="3" fill="#00FF41" filter="url(#glowGreen)"/>
 
       <!-- Cara del pug pixel-art (Easter Egg) -->
-      <g id="pug-face" opacity="0" transform="scale(0.8)">
-        <!-- Oreja izquierda -->
-        <path d="M -14 -10 L -22 -4 L -10 2 Z" fill="#00FF41" opacity="0"/>
-        <!-- Oreja derecha -->
-        <path d="M 14 -10 L 22 -4 L 10 2 Z" fill="#00FF41" opacity="0"/>
+      <svg id="hud-pug" class="hud-pug" viewBox="0 0 16 16" width="68" height="68" shape-rendering="crispEdges" aria-hidden="true" opacity="0">
+        <!-- Orejas caídas -->
+        <path fill="#00FF41" d="M2 3h3v4H2zM11 3h3v4h-3z"/>
         <!-- Cabeza -->
-        <rect x="-16" y="0" width="32" height="24" rx="6" fill="#00FF41" opacity="0"/>
-        <!-- Ojos -->
-        <circle cx="-7" cy="8" r="1.5" fill="#4EB9DA" opacity="0"/>
-        <circle cx="7" cy="8" r="1.5" fill="#4EB9DA" opacity="0"/>
-        <!-- Nariz -->
-        <circle cx="0" cy="14" r="2" fill="#4EB9DA" opacity="0"/>
-        <!-- Boca -->
-        <path d="M -3 18 Q 0 22 3 18" fill="none" stroke="#4EB9DA" stroke-width="1.5" opacity="0"/>
-      </g>
+        <path fill="#4EB9DA" d="M4 2h8v2H4zM3 4h10v8H3zM4 12h8v2H4z"/>
+        <!-- Ojos grandes -->
+        <path fill="#05080F" d="M4 6h3v3H4zM9 6h3v3H9z"/>
+        <path fill="#FFFFFF" d="M4 6h1v1H4zM9 6h1v1H9z"/>
+        <!-- Hocico arrugado y nariz -->
+        <path fill="#05080F" d="M6 9h4v4H6z"/>
+        <path fill="#00FF41" d="M7 9h2v1H7zM6 11h1v1H6zM9 11h1v1H9z"/>
+      </svg>
 
       <!-- Overlay de estática/interferencia -->
       <rect id="static-overlay" x="-70" y="-70" width="140" height="140" fill="rgba(255,255,255,0)" filter="url(#staticNoise)" pointer-events="none"/>
