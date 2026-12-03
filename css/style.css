@@ -624,6 +624,10 @@ a { color: inherit; }
 .hud-rail--left { left: clamp(20px, 4vw, 80px); }
 .hud-rail--right { right: clamp(20px, 4vw, 80px); }
 
+@media (min-width: 1281px) {
+  .hud-rail { display: block; }
+}
+
 @media (max-width: 1280px) {
   .hud-rail { display: none !important; }
 }
