@@ -176,6 +176,13 @@ window.EXPERIENCE = [
 window.UI = {
   es: {
     'nav.juegos': 'Juegos', 'nav.web': 'Web', 'nav.software': 'Software', 'nav.exp': 'Experiencia', 'nav.method': 'Método',
+    'nav.desktop': 'Escritorio', 'nav.contact': 'Contacto',
+    'desk.projects': '~/desktop/proyectos', 'desk.about': 'perfil', 'desk.skills': 'skills',
+    'desk.strengths': 'fortalezas', 'desk.contact': 'contacto', 'desk.shortcut': 'acceso directo',
+    'task.home': '▸ inicio', 'task.projects': '▸ proyectos', 'task.contact': '▸ contacto',
+    'win.close': 'cerrar', 'win.open': 'abrir', 'win.min': 'minimizar',
+    'curtain.desktop': 'CARGANDO ~/escritorio', 'curtain.hero': 'VOLVIENDO A ~/hero',
+    'pug.woof': '> ¡guau!',
     'hero.cv': 'Descargar CV', 'exp.title': 'Experiencia',
     'card.role': 'Mi parte', 'lab.title': 'Lab / En curso', 'lab.note': 'prototipos sin capturas todavía',
     'hero.role': 'TamaringoExpress · Game & Creative Developer',
@@ -212,6 +219,13 @@ window.UI = {
   },
   en: {
     'nav.juegos': 'Games', 'nav.web': 'Web', 'nav.software': 'Software', 'nav.exp': 'Experience', 'nav.method': 'Method',
+    'nav.desktop': 'Desktop', 'nav.contact': 'Contact',
+    'desk.projects': '~/desktop/projects', 'desk.about': 'profile', 'desk.skills': 'skills',
+    'desk.strengths': 'strengths', 'desk.contact': 'contact', 'desk.shortcut': 'shortcut',
+    'task.home': '▸ home', 'task.projects': '▸ projects', 'task.contact': '▸ contact',
+    'win.close': 'close', 'win.open': 'open', 'win.min': 'minimize',
+    'curtain.desktop': 'LOADING ~/desktop', 'curtain.hero': 'RETURNING TO ~/hero',
+    'pug.woof': '> woof!',
     'hero.cv': 'Download CV', 'exp.title': 'Experience',
     'card.role': 'My part', 'lab.title': 'Lab / In progress', 'lab.note': 'prototypes, no footage yet',
     'hero.role': 'TamaringoExpress · Game & Creative Developer',

@@ -35,9 +35,10 @@
   let state = 'normal'; // normal | error | rebooting
   let errorStart = 0;
   let rebootStart = 0;
+  let collapseHandler = null;
   const ERROR_DURATION = 800;
   const REBOOT_DURATION = 3000;
-  const PRESS_THRESHOLD = 3000;
+  const PRESS_THRESHOLD = 1600;
   let lang = 'en';
 
   // ── Parallax ──
@@ -282,6 +283,12 @@
   }
 
   function triggerCollapse() {
+    if (typeof collapseHandler === 'function') {
+      isPressed = false;
+      pressProgress = 0;
+      collapseHandler();
+      return;
+    }
     state = 'error';
     errorStart = performance.now();
     hideOverlay();
@@ -310,8 +317,14 @@
     animationId = requestAnimationFrame(loop);
   }
 
-  function startPress() {
+  function startPress(e) {
     if (state !== 'normal') return;
+    const target = e && e.target;
+    if (target && target.closest) {
+      if (target.closest('a, button, input, textarea, select, .term__bar, .win, .taskbar, .curtain, .desktop, .hud-rail')) return;
+      const hero = document.querySelector('.hero');
+      if (hero && !hero.contains(target)) return;
+    }
     isPressed = true;
     pressStart = performance.now();
     pressProgress = 0;
@@ -353,7 +366,7 @@
       }, { passive: false });
       canvas.addEventListener('touchstart', e => {
         e.preventDefault();
-        startPress();
+        startPress(e);
       }, { passive: false });
       window.addEventListener('touchend', endPress);
 
@@ -376,6 +389,9 @@
     setLang(newLang) {
       lang = newLang || 'en';
     },
+    setCollapseHandler(fn) {
+      collapseHandler = typeof fn === 'function' ? fn : null;
+    },
     reboot() {
       state = 'normal';
       pressProgress = 0;
@@ -395,10 +411,7 @@
   function parallaxLoop() {
     parallaxX = lerp(parallaxX, targetParallaxX, LERP);
     parallaxY = lerp(parallaxY, targetParallaxY, LERP);
-    const panel = document.querySelector('.hero__panel');
-    if (panel && !reduced) {
-      panel.style.transform = `translate(${parallaxX * 0.8}px, ${parallaxY * 0.8}px)`;
-    }
+    // El panel del hero ahora es arrastrable: su transform lo controla main.js.
     requestAnimationFrame(parallaxLoop);
   }
   parallaxLoop();

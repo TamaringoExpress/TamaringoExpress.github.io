@@ -19,7 +19,7 @@
 </head>
 <body>
 
-<a class="skip" href="#trabajos" data-i18n="hero.cta">Ver trabajos</a>
+<a class="skip" href="#escritorio" data-i18n="hero.cta">Ver trabajos</a>
 
 <header class="nav">
   <div class="wrap nav__in">
@@ -28,11 +28,8 @@
       <span>Victor Casas</span>
     </a>
     <nav class="nav__links" aria-label="Secciones">
-      <a href="#juegos" data-i18n="nav.juegos">Juegos</a>
-      <a href="#web" data-i18n="nav.web">Web</a>
-      <a href="#software" data-i18n="nav.software">Software</a>
-      <a href="#experiencia" data-i18n="nav.exp">Experiencia</a>
-      <a href="#metodo" data-i18n="nav.method">Método</a>
+      <a href="#escritorio" data-i18n="nav.desktop">Escritorio</a>
+      <a href="#contacto" data-i18n="nav.contact">Contacto</a>
     </nav>
     <button class="lang" type="button" aria-label="Cambiar idioma / Change language">
       <span data-lang="es">ES</span><span aria-hidden="true">/</span><span data-lang="en">EN</span>
@@ -66,7 +63,7 @@
           </h1>
           <p class="hero__lead" data-i18n="hero.lead">Hi! I’m Victor (TamaringoExpress), a Game and Simulator Design & Development student currently in my 4th semester, with background coursework in Computer Science. I currently build in Unity and am actively expanding my skills into Unreal Engine. My greatest strength is on the creative side: pitching innovative ideas, designing unique gameplay mechanics, and keeping the team motivated to bring projects across the finish line.</p>
           <div class="hero__actions">
-            <a class="btn" href="#trabajos" data-i18n="hero.cta">Ver trabajos</a>
+            <a class="btn" href="#escritorio" data-i18n="hero.cta">Ver trabajos</a>
             <a class="btn btn--ghost" href="https://github.com/TamaringoExpress" rel="me">GitHub ↗</a>
           </div>
           <p class="term__foot" aria-hidden="true"><span class="term__ok">[ OK ]</span> access granted <span class="term__sep">·</span> <span id="hero-clock">00:00:00</span> <span class="term__caret">█</span></p>
@@ -81,65 +78,51 @@
     </div>
   </section>
 
-  <section class="skills wrap reveal" id="habilidades" aria-labelledby="skills-title">
-    <h2 class="section__title" id="skills-title" data-i18n="skills.title"></h2>
-    <p class="skills__subtitle" data-i18n="skills.subtitle"></p>
-    <ul class="skills__list"></ul>
-    <div class="skills__strengths">
-      <h3 class="skills__strengths-title" data-i18n="skills.strengths.title"></h3>
-      <ul class="skills__strengths-list"></ul>
+  <section class="desktop" id="escritorio" aria-label="Escritorio de proyectos">
+    <canvas class="desktop__rain" aria-hidden="true"></canvas>
+    <div class="desktop__inner">
+      <div class="desktop__side">
+        <p class="desktop__label" data-i18n="desk.projects">~/desktop/proyectos</p>
+        <div id="desktop-icons"></div>
+      </div>
+      <aside class="widget" id="contacto" aria-label="Datos de perfil">
+        <div class="widget__bar" aria-hidden="true">
+          <span class="term__dots"><i></i><i></i><i></i></span>
+          <span class="widget__path">sys://profile</span>
+          <span class="term__live">● LIVE</span>
+        </div>
+        <div class="widget__body" id="widget-body"></div>
+      </aside>
     </div>
-  </section>
-
-  <section class="threads wrap" id="trabajos" aria-labelledby="threads-title">
-    <h2 class="visually-hidden" id="threads-title" data-i18n="threads.title">Tres hilos</h2>
-    <ol class="threads__list"></ol>
-  </section>
-
-  <div class="pillars"></div>
-
-  <section class="exp wrap reveal" id="experiencia" aria-labelledby="exp-title">
-    <h2 class="section__title" id="exp-title" data-i18n="exp.title">Experiencia</h2>
-    <ol class="exp__list"></ol>
-  </section>
-
-  <section class="method wrap reveal" id="metodo" aria-labelledby="method-title">
-    <h2 class="section__title" id="method-title" data-i18n="method.title">Cómo trabajo</h2>
-    <div class="method__grid">
-      <article class="reveal stagger-1">
-        <h3 data-i18n="method.build.h"></h3>
-        <p data-i18n="method.build.p"></p>
-      </article>
-      <article class="reveal stagger-2">
-        <h3 data-i18n="method.test.h"></h3>
-        <p data-i18n="method.test.p"></p>
-      </article>
-      <article class="reveal stagger-3">
-        <h3 data-i18n="method.share.h"></h3>
-        <p data-i18n="method.share.p"></p>
-      </article>
-    </div>
+    <div class="desktop__windows" id="desktop-windows"></div>
   </section>
 </main>
 
-<footer class="foot" id="contacto">
-  <div class="wrap">
-    <h2 class="foot__title" data-i18n="footer.title">Hablemos</h2>
-    <p class="foot__p" data-i18n="footer.p"></p>
-    <ul class="foot__links"></ul>
-    <p class="foot__made" data-i18n="footer.made"></p>
-  </div>
-</footer>
+<div class="taskbar" role="toolbar" aria-label="Barra de tareas">
+  <button class="taskbar__btn" type="button" data-action="home" data-i18n="task.home">▸ inicio</button>
+  <button class="taskbar__btn" type="button" data-action="projects" data-i18n="task.projects">▸ proyectos</button>
+  <button class="taskbar__btn" type="button" data-action="contact" data-i18n="task.contact">▸ contacto</button>
+  <div class="taskbar__wins" id="taskbar-wins" aria-label="Ventanas abiertas"></div>
+  <span class="taskbar__spacer"></span>
+  <span class="taskbar__sys">SYS//ONLINE</span>
+  <span class="taskbar__clock" id="taskbar-clock">00:00:00</span>
+</div>
 
-<dialog class="detail" aria-labelledby="detail-title">
-  <div class="detail__bar">
-    <h2 class="detail__title" id="detail-title"></h2>
-    <button class="detail__close" type="button" data-i18n="player.close">Cerrar</button>
+<div class="curtain" aria-hidden="true">
+  <div class="curtain__panel">
+    <canvas class="curtain__rain"></canvas>
+    <div class="curtain__msg">
+      <p class="curtain__k">sys // boot</p>
+      <p class="curtain__t" id="curtain-text">CARGANDO ~/escritorio</p>
+      <span class="curtain__bar"><i></i></span>
+      <p class="curtain__log">
+        <span>[ OK ] matrix.stream</span>
+        <span>[ OK ] projects.index</span>
+        <span>[ .. ] profile.widget</span>
+      </p>
+    </div>
   </div>
-  <div class="detail__stage"></div>
-  <div class="detail__thumbs"></div>
-  <div class="detail__body"></div>
-</dialog>
+</div>
 
 <!-- ── Riel Izquierdo: Telemetría, Matriz y Regla de Scroll ──────────────────────────────────────── -->
 <aside class="hud-rail hud-rail--left" aria-label="Telemetría del sistema">
@@ -163,7 +146,7 @@
     <line x1="15" y1="42" x2="205" y2="42" stroke="#00FF41" stroke-width="1" opacity="0.3"/>
 
     <!-- Matriz hexagonal/binaria 6x8 -->
-    <g id="hex-matrix" transform="translate(15, 56)">
+    <g id="hex-matrix" transform="translate(15, 56)" role="button" tabindex="0" aria-label="Matriz binaria: pulsa para recompilar">
       <text x="0" y="12" font-family="'Martian Mono', monospace" font-size="9" fill="#00FF41" opacity="0.6">MATRIX 6x8</text>
       <g transform="translate(0, 20)">
         <text x="0" y="0" font-family="'Martian Mono', monospace" font-size="7" fill="#4EB9DA" opacity="0.7">0</text>
@@ -334,6 +317,7 @@
       <text x="0" y="0" font-family="'Martian Mono', monospace" font-size="10" fill="#4EB9DA" letter-spacing="1" id="rail-right-status">STATUS // SECURE</text>
       <text x="0" y="16" font-family="'Martian Mono', monospace" font-size="9" fill="#4EB9DA" opacity="0.6" id="rail-right-status-detail">SIGNAL NOMINAL</text>
       <text x="0" y="34" font-family="'Martian Mono', monospace" font-size="9" fill="#4EB9DA" letter-spacing="1">SEC // <tspan id="rail-right-section" fill="#00FF41">HERO</tspan></text>
+      <text x="0" y="52" font-family="'Martian Mono', monospace" font-size="9" fill="#4EB9DA" letter-spacing="1" id="rail-pet-count" opacity="0.75">PET // 00</text>
     </g>
 
     <!-- Barras de señal animadas abajo -->
@@ -355,7 +339,8 @@
       </rect>
     </g>
   </svg>
-  <div class="hud-radar-wrap" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 160px; height: 160px; pointer-events: none;">
+  <div class="hud-radar-wrap" role="button" tabindex="0" aria-label="Radar interactivo: pulsa para hacer ping" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 160px; height: 160px;">
+    <span class="hud-bubble" id="hud-bubble" aria-live="polite"></span>
     <svg id="hud-pug" class="hud-pug" viewBox="0 0 16 16" width="64" height="64" shape-rendering="crispEdges" aria-hidden="true" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; opacity: 0;">
       <!-- Orejas caídas -->
       <path fill="#00FF41" d="M2 3h3v4H2zM11 3h3v4h-3z"/>
@@ -372,11 +357,26 @@
   <div class="scanline-bar" aria-hidden="true"></div>
 </aside>
 
+<div class="sysfx" aria-hidden="true">
+  <div class="sysfx__glitch">
+    <div class="sysfx__grid" id="sysfx-grid" aria-hidden="true"></div>
+    <p class="sysfx__err">SYSTEM FAILURE <span id="sysfx-hex">// 0xDEAD_0x41</span></p>
+    <p class="sysfx__sub" id="sysfx-sub">INTRUSION DETECTED // COUNTERMEASURES ACTIVE</p>
+    <p class="sysfx__ticker" id="sysfx-ticker">THREATS BLOCKED 000000 // PACKETS 000000 // FIREWALL ACTIVE</p>
+  </div>
+  <div class="sysfx__boot">
+    <p class="sysfx__bios">TAMARINGO BIOS v4.1 // RECOVERY_MODE</p>
+    <pre class="sysfx__log" id="sysfx-log"></pre>
+    <div class="sysfx__bar"><i></i></div>
+  </div>
+</div>
+
 <div class="crt" aria-hidden="true"></div>
 
 <script src="js/data.js"></script>
 <script src="js/loom.js"></script>
 <script src="js/matrix-hero.js"></script>
+<script src="js/desktop.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
