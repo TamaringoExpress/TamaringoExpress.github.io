@@ -61,7 +61,7 @@
 
   function initColumns() {
     columns = [];
-    const colCount = Math.floor(width / (reduced ? 24 : 16));
+    const colCount = Math.floor((width / (reduced ? 24 : 16)) * 2.5);
     for (let i = 0; i < colCount; i++) columns.push(createColumn());
   }
 
