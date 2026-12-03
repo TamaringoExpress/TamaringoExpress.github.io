@@ -451,3 +451,122 @@ a { color: inherit; }
   .pipe__node + .pipe__node::after { animation: none; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ── 1. Parallax Hero ──────────────────────────────────────────────── */
+.hero__parallax-wrap {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.hero__parallax-layer {
+  position: absolute; inset: 0; display: block;
+}
+
+/* ── 2. Typewriter en el Hero ───────────────────────────────────────── */
+.typewriter {
+  display: inline-block;
+  min-height: 1.2em;
+  color: #00FF41;
+}
+.typewriter__cursor {
+  display: inline-block;
+  width: 8px;
+  animation: typewriter-blink 0.8s step-end infinite;
+  color: #00FF41;
+  vertical-align: middle;
+}
+@keyframes typewriter-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ── 3. Cuadrícula táctica de fondo ─────────────────────────────────── */
+.tactical-grid {
+  position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background:
+    linear-gradient(rgba(0, 255, 65, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 65, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-color: #080C0A;
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+/* ── 4. Scroll Reveal ───────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.is-visible .card {
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.35);
+  border-color: #00FF41;
+}
+.reveal.stagger-1 { transition-delay: 0.05s; }
+.reveal.stagger-2 { transition-delay: 0.1s; }
+.reveal.stagger-3 { transition-delay: 0.15s; }
+.reveal.stagger-4 { transition-delay: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal.is-visible .card { box-shadow: none; border-color: var(--hilo); }
+}
+
+/* ── 5. Pills de habilidades ───────────────────────────────────────── */
+.skills__list li, .skills__strengths-list li {
+  position: relative;
+  background: rgba(0, 20, 10, 0.7);
+  border: 1px solid rgba(0, 255, 65, 0.35);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #00FF41;
+  font: 500 13px/1 var(--f-mono);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.skills__list li:hover, .skills__strengths-list li:hover {
+  border-color: #00FF41;
+  box-shadow: 0 0 14px rgba(0, 255, 65, 0.45);
+  color: #00FF41;
+  transform: translateY(-2px);
+}
+
+/* Tooltip contador de proyectos */
+.skill-tooltip {
+  position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
+  background: rgba(5, 10, 5, 0.95); color: #00FF41;
+  border: 1px solid rgba(0, 255, 65, 0.6);
+  border-radius: 4px; padding: 4px 8px; font: 500 11px/1 var(--f-mono);
+  white-space: nowrap; pointer-events: none; opacity: 0; z-index: 50;
+  transition: opacity 0.2s ease;
+}
+.skill-tooltip::after {
+  content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  border-width: 6px 6px 0; border-style: solid; border-color: rgba(0, 255, 65, 0.6) transparent transparent;
+}
+
+/* ── 6. Nodos de metodología interactivos ───────────────────────────── */
+.flow__title {
+  transition: all 0.2s ease;
+}
+.flow__title:hover {
+  color: #00FF41;
+  text-shadow: 0 0 12px rgba(0, 255, 65, 0.6);
+}
+.flow__head:hover .pipe__node {
+  border-color: #00FF41;
+  background: rgba(0, 255, 65, 0.15);
+}
+.flow__head:hover .pipe__node::after {
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.8);
+  animation-duration: 1.2s;
+}
+.pipe__k:hover {
+  background: #00FF41; color: #050805;
+}
+.pipe__node:hover {
+  border-color: #00FF41; box-shadow: 0 0 16px rgba(0, 255, 65, 0.4);
+}

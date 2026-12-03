@@ -41,10 +41,15 @@
 </header>
 
 <main id="top">
-  <section class="hero" aria-labelledby="hero-name">
+  <section class="hero reveal" aria-labelledby="hero-name">
+    <div class="tactical-grid"></div>
     <canvas class="matrix-hero" aria-hidden="true"></canvas>
+    <div class="hero__parallax-wrap">
+      <div class="hero__parallax-layer"></div>
+    </div>
     <div class="hero__panel">
       <p class="hero__role" data-i18n="hero.role">TamaringoExpress · Game & Creative Developer</p>
+      <span class="typewriter"></span>
       <h1 class="hero__name" id="hero-name">Tamaringo<br>Express</h1>
       <p class="hero__lead" data-i18n="hero.lead">Hi! I’m Victor (TamaringoExpress), a Game and Simulator Design & Development student currently in my 4th semester, with background coursework in Computer Science. I currently build in Unity and am actively expanding my skills into Unreal Engine. My greatest strength is on the creative side: pitching innovative ideas, designing unique gameplay mechanics, and keeping the team motivated to bring projects across the finish line.</p>
       <div class="hero__actions">
@@ -59,7 +64,7 @@
     </div>
   </section>
 
-  <section class="skills wrap" id="habilidades" aria-labelledby="skills-title">
+  <section class="skills wrap reveal" id="habilidades" aria-labelledby="skills-title">
     <h2 class="section__title" id="skills-title" data-i18n="skills.title"></h2>
     <p class="skills__subtitle" data-i18n="skills.subtitle"></p>
     <ul class="skills__list"></ul>
@@ -76,23 +81,23 @@
 
   <div class="pillars"></div>
 
-  <section class="exp wrap" id="experiencia" aria-labelledby="exp-title">
+  <section class="exp wrap reveal" id="experiencia" aria-labelledby="exp-title">
     <h2 class="section__title" id="exp-title" data-i18n="exp.title">Experiencia</h2>
     <ol class="exp__list"></ol>
   </section>
 
-  <section class="method wrap" id="metodo" aria-labelledby="method-title">
+  <section class="method wrap reveal" id="metodo" aria-labelledby="method-title">
     <h2 class="section__title" id="method-title" data-i18n="method.title">Cómo trabajo</h2>
     <div class="method__grid">
-      <article>
+      <article class="reveal stagger-1">
         <h3 data-i18n="method.build.h"></h3>
         <p data-i18n="method.build.p"></p>
       </article>
-      <article>
+      <article class="reveal stagger-2">
         <h3 data-i18n="method.test.h"></h3>
         <p data-i18n="method.test.p"></p>
       </article>
-      <article>
+      <article class="reveal stagger-3">
         <h3 data-i18n="method.share.h"></h3>
         <p data-i18n="method.share.p"></p>
       </article>

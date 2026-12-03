@@ -86,7 +86,7 @@
     if (n > 1) media.append(h('p', { class: 'card__count', 'aria-hidden': 'true', text: `▦ ${n} ${t('card.media')}` }));
 
     const cardColor = p.customColor || pillar.color;
-    return h('article', { class: `card${p.featured ? ' card--featured' : ''}`, style: `--c:${cardColor}`, 'data-id': p.id },
+    return h('article', { class: `card reveal${p.featured ? ' card--featured' : ''}`, style: `--c:${cardColor}`, 'data-id': p.id },
       media,
       h('div', { class: 'card__body' },
         h('p', { class: 'card__meta' }, h('span', { text: p.year }), h('span', { class: 'card__status', text: L.status })),
@@ -346,4 +346,104 @@
   render();
   showStreamId();
   Telar.mark($('.nav__mark'), streamId);
+
+  // ── Typewriter ──
+  let typewriterIdx = 0, typewriterChar = 0, typewriterDir = 1, typewriterTimer = 0;
+  const typewriterEl = document.createElement('span');
+  typewriterEl.className = 'typewriter';
+  const typewriterCursor = document.createElement('span');
+  typewriterCursor.className = 'typewriter__cursor';
+  typewriterCursor.textContent = '_';
+  let currentPhrase = '';
+
+  function typewriterLoop() {
+    const phrases = (UI[lang] && UI[lang]['hero.typewriter']) || [];
+    if (!phrases.length) return;
+    const phrase = phrases[typewriterIdx];
+    const now = performance.now();
+    if (now - typewriterTimer < (typewriterDir === 1 ? 60 : 30)) {
+      requestAnimationFrame(typewriterLoop);
+      return;
+    }
+    typewriterTimer = now;
+    if (typewriterDir === 1) {
+      currentPhrase = phrase.slice(0, typewriterChar + 1);
+      typewriterChar++;
+      if (typewriterChar >= phrase.length) { typewriterDir = -1; typewriterTimer = now + 1200; }
+    } else {
+      currentPhrase = phrase.slice(0, typewriterChar - 1);
+      typewriterChar--;
+      if (typewriterChar <= 0) { typewriterDir = 1; typewriterIdx = (typewriterIdx + 1) % phrases.length; }
+    }
+    typewriterEl.textContent = currentPhrase;
+    typewriterEl.appendChild(typewriterCursor);
+    requestAnimationFrame(typewriterLoop);
+  }
+
+  const heroRoleEl = document.querySelector('.hero__role');
+  if (heroRoleEl) {
+    heroRoleEl.style.display = 'flex';
+    heroRoleEl.style.alignItems = 'center';
+    heroRoleEl.style.gap = '6px';
+    heroRoleEl.insertAdjacentElement('afterend', typewriterEl);
+  }
+  requestAnimationFrame(typewriterLoop);
+
+  // ── Scroll Reveal ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── Pills de habilidades → resaltar proyectos ──
+  const skillEls = document.querySelectorAll('.skills__list li, .skills__strengths-list li');
+  const projectCards = document.querySelectorAll('.card[data-id]');
+
+  function highlightProjects(skillText) {
+    const skillLower = skillText.toLowerCase();
+    projectCards.forEach(card => {
+      const tags = Array.from(card.querySelectorAll('.card__tags li')).map(li => li.textContent.toLowerCase());
+      const match = tags.some(tag => skillLower.includes(tag) || tag.includes(skillLower));
+      card.style.opacity = match || skillText === '' ? '1' : '0.35';
+      card.style.filter = match ? 'none' : 'grayscale(0.6)';
+      card.style.transition = 'all 0.3s ease';
+    });
+  }
+
+  skillEls.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      const tooltip = document.createElement('div');
+      tooltip.className = 'skill-tooltip';
+      tooltip.textContent = el.textContent;
+      el.appendChild(tooltip);
+      requestAnimationFrame(() => { tooltip.style.opacity = '1'; });
+      highlightProjects(el.textContent);
+    });
+    el.addEventListener('mouseleave', () => {
+      const tooltip = el.querySelector('.skill-tooltip');
+      if (tooltip) tooltip.remove();
+      projectCards.forEach(card => { card.style.opacity = '1'; card.style.filter = 'none'; });
+    });
+  });
+
+  // ── Nodos de metodología interactivos ──
+  const pipeNodes = document.querySelectorAll('.pipe__node');
+  pipeNodes.forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      node.style.borderColor = '#00FF41';
+      node.style.boxShadow = '0 0 16px rgba(0, 255, 65, 0.6)';
+      node.style.background = 'rgba(0, 255, 65, 0.2)';
+    });
+    node.addEventListener('mouseleave', () => {
+      node.style.borderColor = '';
+      node.style.boxShadow = '';
+      node.style.background = '';
+    });
+  });
 })();

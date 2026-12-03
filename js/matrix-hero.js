@@ -40,8 +40,13 @@
   const PRESS_THRESHOLD = 3000;
   let lang = 'en';
 
+  // ── Parallax ──
+  let parallaxX = 0, parallaxY = 0, targetParallaxX = 0, targetParallaxY = 0;
+  const LERP = 0.08;
+
   function rand(min, max) { return Math.random() * (max - min) + min; }
   function chance(p) { return Math.random() < p; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
 
   function createColumn() {
     const len = 5 + Math.random() * 25;
@@ -107,6 +112,10 @@
 
     const radius = reduced ? 0 : (isPressed ? 150 + pressProgress * 250 : 110);
 
+    // Desplazamiento parallax aplicado a la lluvia
+    const offsetX = parallaxX * 0.35;
+    const offsetY = parallaxY * 0.35;
+
     for (const col of columns) {
       if (!reduced && state === 'normal' && !isPressed) {
         col.y += col.speed;
@@ -151,7 +160,7 @@
 
         if (!reduced && chance(0.004)) color = C_CYAN;
 
-        drawChar(cx, cy, char, color, alpha, offsetX);
+        drawChar(cx + offsetX, cy + offsetY, char, color, alpha, offsetX);
       }
 
       const headY = baseY;
@@ -165,7 +174,7 @@
           headOffset = (Math.random() - 0.5) * 12 * g;
           headAlpha = 1 - g * 0.5;
         }
-        drawChar(cx, headY, col.chars[0] ? col.chars[0].c : '1', headColor, headAlpha, headOffset);
+        drawChar(cx + offsetX, headY + offsetY, col.chars[0] ? col.chars[0].c : '1', headColor, headAlpha, headOffset);
       }
     }
 
@@ -350,6 +359,19 @@
 
       cancelAnimationFrame(animationId);
       loop();
+
+      // Parallax del hero: listener de movimiento del cursor
+      const hero = document.querySelector('.hero');
+      if (hero) {
+        hero.addEventListener('mousemove', e => {
+          if (reduced) return;
+          const rect = hero.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          targetParallaxX = x * 14;
+          targetParallaxY = y * 14;
+        });
+      }
     },
     setLang(newLang) {
       lang = newLang || 'en';
@@ -368,4 +390,16 @@
       window.removeEventListener('touchend', endPress);
     }
   };
+
+  // ── Bucle de parallax (lerp) ──
+  function parallaxLoop() {
+    parallaxX = lerp(parallaxX, targetParallaxX, LERP);
+    parallaxY = lerp(parallaxY, targetParallaxY, LERP);
+    const panel = document.querySelector('.hero__panel');
+    if (panel && !reduced) {
+      panel.style.transform = `translate(${parallaxX * 0.8}px, ${parallaxY * 0.8}px)`;
+    }
+    requestAnimationFrame(parallaxLoop);
+  }
+  parallaxLoop();
 })();
