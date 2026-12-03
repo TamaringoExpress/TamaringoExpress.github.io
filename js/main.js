@@ -27,7 +27,7 @@
   const LINK_ORDER = ['play', 'live', 'repo', 'itch'];
   const hasCover = p => (p.img || p.video ? 1 : 0);
   const imgsOf = p => (Array.isArray(p.img) ? p.img : p.img ? [p.img] : []);
-  const imgUrl = src => (src.startsWith('http') ? src : `img/${src}.webp`);
+  const imgUrl = src => (src.startsWith('http') ? src : (src.includes('.') ? `img/${src}` : `img/${src}.webp`));
 
   // todo lo que se ve en la ficha: el tráiler, las portadas de la tarjeta y la galería de data.js
   function gallery(p) {
@@ -85,7 +85,8 @@
     const n = gallery(p).length;
     if (n > 1) media.append(h('p', { class: 'card__count', 'aria-hidden': 'true', text: `▦ ${n} ${t('card.media')}` }));
 
-    return h('article', { class: `card${p.featured ? ' card--featured' : ''}`, style: `--c:${pillar.color}`, 'data-id': p.id },
+    const cardColor = p.customColor || pillar.color;
+    return h('article', { class: `card${p.featured ? ' card--featured' : ''}`, style: `--c:${cardColor}`, 'data-id': p.id },
       media,
       h('div', { class: 'card__body' },
         h('p', { class: 'card__meta' }, h('span', { text: p.year }), h('span', { class: 'card__status', text: L.status })),

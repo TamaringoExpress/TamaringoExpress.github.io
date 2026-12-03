@@ -57,7 +57,7 @@ window.SKILLS = {
 window.PROJECTS = [
   // ───────────── JUEGOS ─────────────
   { id: 'protocolo-alfa', pillar: 'juegos', featured: true, year: '2026',
-    img: 'protocolo-alfa',
+    img: 'protocolo-alfa.png',
     tags: ['C#', 'Unity', '2D', 'Game Design'],
     links: { repo: 'https://github.com/TamaringoExpress/PROTOCOLO_ALFA_FRACMENTADO' },
     es: { title: 'PROTOCOLO_ALFA_FRACMENTADO', status: 'Proyecto final',
@@ -72,6 +72,7 @@ window.PROJECTS = [
     img: null, motif: 'db',
     tags: ['Wolfram Language', 'Base de Datos'],
     links: { repo: 'https://github.com/TamaringoExpress/Tarea_BaseDatos' },
+    customColor: '#E8366E',
     es: { title: 'Tarea_BaseDatos', status: 'Entregado',
       text: 'Tarea de bases de datos desarrollada en Wolfram Language. Consultas, manipulación de datos y visualización.',
       role: 'Diseño de consultas y procesamiento de datos en Wolfram Language.' },
