@@ -124,6 +124,33 @@
   <div class="detail__body"></div>
 </dialog>
 
+<!-- ── Rieles HUD / Telemetría ──────────────────────────────────────── -->
+<aside class="hud-rail hud-rail--left" aria-hidden="true">
+  <div class="hud-rail__line"></div>
+  <div class="hud-rail__marks"></div>
+  <div class="hud-rail__indicator" aria-hidden="true"></div>
+  <div class="hud-rail__label">
+    <span class="hud-rail__prefix">SYS.ACTIVE</span>
+    <span class="hud-rail__section" data-section="juegos">// JUEGOS</span>
+    <span class="hud-rail__section" data-section="web">// WEB</span>
+    <span class="hud-rail__section" data-section="software">// SOFTWARE</span>
+    <span class="hud-rail__section" data-section="experiencia">// EXPERIENCIA</span>
+    <span class="hud-rail__section" data-section="metodo">// METODO</span>
+  </div>
+  <div class="hud-rail__pulse" aria-hidden="true"></div>
+</aside>
+
+<aside class="hud-rail hud-rail--right" aria-hidden="true">
+  <div class="hud-rail__circuit"></div>
+  <div class="hud-rail__nodes">
+    <span class="hud-rail__node" style="--i:0"></span>
+    <span class="hud-rail__node" style="--i:1"></span>
+    <span class="hud-rail__node" style="--i:2"></span>
+  </div>
+  <div class="hud-rail__ring" aria-hidden="true"></div>
+  <div class="hud-rail__telemetry" aria-hidden="true"></div>
+</aside>
+
 <script src="js/data.js"></script>
 <script src="js/loom.js"></script>
 <script src="js/matrix-hero.js"></script>

@@ -606,3 +606,174 @@ a { color: inherit; }
 .pipe__node:hover {
   border-color: #00FF41; box-shadow: 0 0 16px rgba(0, 255, 65, 0.4);
 }
+
+/* ── 7. Rieles HUD / Telemetría ─────────────────────────────────────── */
+.hud-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.55;
+}
+.hud-rail--left { left: 0; }
+.hud-rail--right { right: 0; }
+
+@media (max-width: 1100px) {
+  .hud-rail { display: none !important; }
+}
+
+/* ── Riel Izquierdo ── */
+.hud-rail--left .hud-rail__line {
+  position: absolute; top: 60px; bottom: 60px; left: 50%;
+  width: 1px; background: linear-gradient(to bottom, transparent, rgba(0, 255, 65, 0.2), transparent);
+  transform: translateX(-50%);
+}
+.hud-rail--left .hud-rail__marks {
+  position: absolute; top: 60px; bottom: 60px; left: 50%;
+  width: 14px; transform: translateX(-50%);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.35) 0,
+    rgba(0, 255, 65, 0.35) 2px,
+    transparent 2px,
+    transparent 20px
+  );
+  background-size: 100% 40px;
+}
+.hud-rail--left .hud-rail__indicator {
+  position: absolute; top: 0; left: 50%;
+  width: 10px; height: 10px; background: #00FF41;
+  border-radius: 50%; box-shadow: 0 0 12px #00FF41;
+  transform: translateX(-50%);
+}
+.hud-rail--left .hud-rail__label {
+  position: absolute; left: 0; top: 50%;
+  width: 60px; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.hud-rail--left .hud-rail__prefix {
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font: 500 10px/1 'Martian Mono', monospace; color: rgba(0, 255, 65, 0.45);
+  letter-spacing: 2px; opacity: 0.7;
+}
+.hud-rail--left .hud-rail__section {
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font: 600 11px/1 'Martian Mono', monospace; color: rgba(0, 255, 65, 0.25);
+  letter-spacing: 1px; margin: 6px 0; opacity: 0;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+.hud-rail--left .hud-rail__section.active {
+  opacity: 1; color: #00FF41; text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
+.hud-rail--left .hud-rail__pulse {
+  position: absolute; bottom: 40px; left: 50%;
+  width: 6px; height: 6px; background: #00FF41;
+  border-radius: 50%; box-shadow: 0 0 10px #00FF41;
+  transform: translateX(-50%);
+  animation: hudPulse 2s ease-in-out infinite;
+}
+
+/* ── Riel Derecho ── */
+.hud-rail--right .hud-rail__circuit {
+  position: absolute; top: 80px; bottom: 80px; left: 50%;
+  width: 2px; background: rgba(0, 255, 65, 0.15);
+  transform: translateX(-50%);
+}
+.hud-rail--right .hud-rail__nodes {
+  position: absolute; top: 80px; bottom: 80px; left: 50%;
+  width: 2px; transform: translateX(-50%);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+.hud-rail--right .hud-rail__node {
+  width: 10px; height: 10px; background: #00FF41;
+  border-radius: 50%; box-shadow: 0 0 10px #00FF41;
+  animation: hudNodePulse 2.4s ease-in-out infinite;
+}
+.hud-rail--right .hud-rail__node:nth-child(2) { animation-delay: 0.8s; }
+.hud-rail--right .hud-rail__node:nth-child(3) { animation-delay: 1.6s; }
+
+.hud-rail--right .hud-rail__ring {
+  position: absolute; bottom: 60px; left: 50%;
+  width: 28px; height: 28px; border: 1px solid rgba(0, 255, 65, 0.35);
+  border-radius: 50%; transform: translateX(-50%);
+  animation: spin 20s linear infinite;
+}
+.hud-rail--right .hud-rail__ring::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 4px; height: 4px; background: #00FF41;
+  border-radius: 50%; transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px #00FF41;
+}
+
+.hud-rail--right .hud-rail__telemetry {
+  position: absolute; bottom: 20px; left: 50%;
+  width: 30px; height: 2px; background: rgba(0, 255, 65, 0.35);
+  transform: translateX(-50%);
+  animation: hudTelemetry 1.6s ease-in-out infinite;
+}
+
+/* ── 8. Dialog cinematográfico / holográfico ────────────────────────── */
+dialog.detail {
+  border: 1px solid var(--hilo);
+  border-top: 4px solid var(--c);
+  border-radius: 3px;
+  box-shadow: 0 0 30px rgba(0, 255, 65, 0.15);
+}
+dialog.detail::backdrop {
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+dialog.detail[open]::backdrop { opacity: 1; }
+
+dialog.detail[open] {
+  animation: modalBoot 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+dialog.detail.is-closing {
+  animation: modalClose 0.2s ease forwards;
+}
+
+@keyframes modalBoot {
+  0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalClose {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.92) translateY(16px); }
+}
+
+@keyframes spin {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+@keyframes hudPulse {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.4); }
+}
+@keyframes hudNodePulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes hudTelemetry {
+  0%, 100% { transform: translateX(-50%) scaleX(0.3); opacity: 0.4; }
+  50% { transform: translateX(-50%) scaleX(1); opacity: 0.9; }
+}
+
+/* Línea de escaneo al abrir modal */
+.detail__scanline {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, transparent, #00FF41, transparent);
+  opacity: 0;
+  animation: scanline 0.6s ease-out;
+  pointer-events: none; z-index: 3;
+}
+@keyframes scanline {
+  0% { transform: translateY(-100%); opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}

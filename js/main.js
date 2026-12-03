@@ -298,7 +298,7 @@
     if (c && !e.target.closest('a, button')) openDetail(c.dataset.id);
   });
   detail.addEventListener('click', e => {
-    if (e.target === detail) return detail.close();
+    if (e.target === detail) return closeDetailSmooth();
     const s = e.target.closest('[data-step]');
     if (s) return show(cur.i + +s.dataset.step);
     const th = e.target.closest('[data-i]');
@@ -309,6 +309,15 @@
     if (e.key === 'ArrowRight') show(cur.i + 1);
     if (e.key === 'ArrowLeft') show(cur.i - 1);
   });
+  function closeDetailSmooth() {
+    if (!detail || !detail.open) return;
+    detail.classList.add('is-closing');
+    setTimeout(() => {
+      detail.close();
+      detail.classList.remove('is-closing');
+    }, 200);
+  }
+
   detail.addEventListener('close', () => {
     if (detail.open) return;
     const v = stage.querySelector('video');
@@ -316,7 +325,7 @@
     stage.replaceChildren();
     cur = null;
   });
-  $('.detail__close').addEventListener('click', () => detail.close());
+  $('.detail__close').addEventListener('click', closeDetailSmooth);
 
   function drawCovers() {
     document.querySelectorAll('canvas[data-cover]').forEach(cv =>
@@ -446,4 +455,55 @@
       node.style.background = '';
     });
   });
+
+  // ── Riel izquierdo: telemetría de scroll ───────────────────────────
+  const railLeft = document.querySelector('.hud-rail--left');
+  const railIndicator = document.querySelector('.hud-rail--left .hud-rail__indicator');
+  const railSections = document.querySelectorAll('.hud-rail--left .hud-rail__section');
+  const sectionMap = [
+    { id: 'juegos', label: 'JUEGOS' },
+    { id: 'web', label: 'WEB' },
+    { id: 'software', label: 'SOFTWARE' },
+    { id: 'experiencia', label: 'EXPERIENCIA' },
+    { id: 'metodo', label: 'METODO' },
+  ];
+
+  function updateRail() {
+    if (!railLeft || !railIndicator) return;
+
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+
+    // Mover indicador verticalmente (ruta del line: 60px a bottom-60px)
+    const lineTop = 60;
+    const lineBottom = window.innerHeight - 60;
+    const indicatorY = lineTop + (lineBottom - lineTop) * progress;
+    railIndicator.style.top = `${Math.max(lineTop, Math.min(lineBottom, indicatorY))}px`;
+
+    // Determinar sección activa por proximidad al centro del viewport
+    const viewportCenter = scrollTop + window.innerHeight / 2;
+    let closest = null;
+    let closestDist = Infinity;
+
+    sectionMap.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const sectionCenter = scrollTop + rect.top + rect.height / 2;
+      const dist = Math.abs(viewportCenter - sectionCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closest = s;
+      }
+    });
+
+    railSections.forEach(sec => {
+      const match = closest && sec.dataset.section === closest.id;
+      sec.classList.toggle('active', match);
+    });
+  }
+
+  window.addEventListener('scroll', updateRail, { passive: true });
+  updateRail();
 })();
