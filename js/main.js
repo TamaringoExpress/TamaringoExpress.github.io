@@ -74,7 +74,7 @@
                      muted: '', loop: '', playsinline: '', preload: 'none', 'aria-label': L.title }));
     } else if (imgs.length) {
       media = h('div', { class: `card__media${imgs.length > 1 ? ' card__media--duo' : ''}` },
-        imgs.map((src, i) => h('img', { src: src.startsWith('http') ? src : `img/${src}.webp`, alt: i === 0 ? L.title : '', loading: 'lazy' })),
+        imgs.map((src, i) => h('img', { src: imgUrl(src), alt: i === 0 ? L.title : '', loading: 'lazy' })),
         p.credit ? h('p', { class: 'card__credit', text: p.credit }) : null);
     } else {
       const cv = h('canvas', { class: 'card__cover', 'data-cover': p.id, 'data-pillar': p.pillar, 'aria-hidden': 'true' });
